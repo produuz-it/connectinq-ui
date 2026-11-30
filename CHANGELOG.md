@@ -1,7 +1,8 @@
 # Changelog
+
 ## 0.10.0
 
-- **A conversation about a ticket.** In `TicketForm` (and so in `SupportPanel`'s *New ticket* tab) a
+- **A conversation about a ticket.** In `TicketForm` (and so in `SupportPanel`'s *Tickets* tab) a
   ticket in the person's list opens its conversation with the team when the front passes
   `loadThread` and `postMessage`: the messages, oldest first, the person's own on the right, and a
   box to write one more while the ticket is open (Ctrl or Cmd + Enter sends). The open conversation
@@ -14,7 +15,7 @@
 - `SupportPanel` emits `thread-changed` when a conversation was read or written in, so the front
   can read the list again.
 - The library still makes no call of its own: where the messages are kept is the front's business.
-- 
+
 ## 0.9.0
 
 - `charts/HeatGrid.vue`: rows against buckets as a heat grid, one scale for the whole grid, the

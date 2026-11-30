@@ -8,14 +8,15 @@
  * worked. `startOpen` shows the form at once, for a place that is only the form.
  *
  * With `loadThread` and `postMessage`, a ticket in the list opens its conversation with the team
- * (TicketThread) in place of the form; a row shows a dot while the team's messages are unread.
- * `focus` (the ticket a notification was about) opens that conversation at once.
+ * (TicketThread) in place of the form and the list; a row shows how many messages it has, with a
+ * dot while the team's are unread. `focus` (the ticket a notification was about) opens that
+ * conversation at once.
  *
  * It is a *ticket* in every front and language, never an *issue*, so it is not taken for an issue
  * of the product itself.
  */
-import { computed, ref, watch } from 'vue'
-import { LucideMessageSquare } from '@lucide/vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { LucideChevronDown, LucideChevronUp, LucideMessageSquare, LucidePlus } from '@lucide/vue'
 import TicketThreadView, { type ThreadLabels } from './TicketThread.vue'
 import {
   collectContext, type ReportContext, type ReportDraft, type ReportKind, type TicketRow, type TicketThread,
@@ -50,12 +51,18 @@ const props = withDefaults(defineProps<{
   loadThread?: (key: string) => Promise<TicketThread>
   /** Sends a message about a ticket. */
   postMessage?: (key: string, text: string) => Promise<void>
+  /** How often an open conversation is read again, in milliseconds. */
   pollMs?: number
   phone?: boolean
+  /** The form is open from the start. */
+  startOpen?: boolean
 }>(), {
   context: undefined, tickets: undefined, focus: undefined, loadThread: undefined, postMessage: undefined,
-  pollMs: undefined, phone: false,
+  pollMs: undefined, phone: false, startOpen: false,
 })
+
+/** The name of the action, the same in every front and language. */
+const NEW_TICKET = 'New ticket'
 
 const emit = defineEmits<{ sent: []; 'thread-changed': [key: string] }>()
 
@@ -126,7 +133,10 @@ async function toggle() {
                       :row="openRow" :load="loadThread" :post="postMessage" :poll-ms="pollMs" :phone="phone"
                       @back="openKey = null" @changed="emit('thread-changed', openRow.key)" />
     <template v-else>
-    <form class="tf-form" @submit.prevent="submit">
+    <button type="button" class="tf-new" :class="{ on: adding }" :aria-expanded="adding" @click="toggle">
+      <LucidePlus :size="16" /><span>{{ NEW_TICKET }}</span><component :is="adding ? LucideChevronUp : LucideChevronDown" :size="16" />
+    </button>
+    <form v-if="adding" class="tf-form" @submit.prevent="submit">
       <template v-if="state !== 'sent'">
         <p class="tf-hint">{{ labels.reportIntro }}</p>
         <div class="tf-kinds" role="radiogroup">

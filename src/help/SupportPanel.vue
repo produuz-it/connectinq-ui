@@ -8,10 +8,10 @@
  *   (`startTab`, such as the ticket a notification was about).
  * - Help is the front's book (HelpBook), opened on the chapter of the screen the person is on,
  *   with the front's tutorials when it fills the `tutorials` slot.
- * - New ticket is the form (TicketForm) and, under it, the person's own tickets; with `loadThread`
- *   and `postMessage` each opens its conversation with the team (TicketThread). The tab reads
- *   *New ticket* in every front and language (`NEW_TICKET`): the same action everywhere, and a
- *   *ticket*, never an *issue*, so it is not taken for an issue of the product itself.
+ * - Tickets is the person's own tickets, with *New ticket* at the top, which opens the form
+ *   (TicketForm). Both read the same in every front and language (`TICKETS`): a *ticket*, never
+ *   an *issue*, so it is not taken for an issue of the product itself. With `loadThread` and
+ *   `postMessage` each ticket opens its conversation with the team (TicketThread).
  *
  * The front loads the notifications and the tickets when the panel opens (`opened`), words them,
  * and reacts to `notification-open`, `read-all`, `news-seen`, `ticket-sent` and `thread-changed`
