@@ -1,6 +1,5 @@
 # Changelog
-
-## 0.8.0
+## 0.10.0
 
 - **A conversation about a ticket.** In `TicketForm` (and so in `SupportPanel`'s *New ticket* tab) a
   ticket in the person's list opens its conversation with the team when the front passes
@@ -15,6 +14,48 @@
 - `SupportPanel` emits `thread-changed` when a conversation was read or written in, so the front
   can read the list again.
 - The library still makes no call of its own: where the messages are kept is the front's business.
+- 
+## 0.9.0
+
+- `charts/HeatGrid.vue`: rows against buckets as a heat grid, one scale for the whole grid, the
+  figure in the cell when it can be read and always in its tooltip; `heatLevel` is exported with
+  it. Its ramp is four new tokens, `--cq-heat-1` … `--cq-heat-4`, with `--cq-heat-ink`.
+- `charts/RateLine.vue`: a rate over time, 0 to 100 %, that breaks at a bucket with no value
+  instead of drawing it as zero, with the 100 % target dashed and BarChart's tooltip.
+
+## 0.8.2
+
+- `lists/DataTable.vue`: a column's `hideBelow` works for any width. Only 1200, 1000 and 800 hid a
+  column before; any other value was ignored, so the table grew wider than its place and the
+  last columns (the row actions) were cut.
+
+## 0.8.1
+
+- `lists/DataTable.vue`: `selecting` shows the phone rows' checkboxes before anything is
+  selected, so a front can offer a *Select* button (on a phone selection is a mode).
+
+## 0.8.0
+
+- `help/SupportPanel.vue`: the third tab is **Tickets** (it was *New ticket*): the person's own
+  tickets, with **New ticket** as a row at the top that opens the form under it. `TicketForm`
+  takes `startOpen` for a place that is only the form (`HelpPanel` uses it).
+- `SupportPanel` and `HelpPanel` are **760 px wide** (they were 460 and 520), so screenshots,
+  diagrams and infographics can be read in the help, and take the whole window below 1000 px.
+- `help/SupportButton.vue`: the dot is for what is unread and addressed to the person (a
+  notification, an answer to a ticket). A front no longer lights it for what is new in the help.
+
+## 0.7.1
+
+- `lists/RowActions.vue`: an action takes `disabled` and `reason`. It stays in its place, as a
+  disabled button whose tooltip says why, or a disabled menu row with the reason under its label.
+
+## 0.7.0
+
+- **Lists and charts**, moved here from produuz.it Manage: `lists/DataTable.vue`, `PhoneRow.vue`,
+  `FilterBar.vue`, `SelectionBar.vue`, `PickField.vue`, `RowActions.vue`, `DetailDrawer.vue`,
+  `StatusChip.vue`, `DynamicForm.vue`, `AppLink.vue`, and `charts/BarChart.vue`, `StackRows.vue`,
+  `ChartCard.vue`.
+- A switch style for `input[role=switch]` in `base.css`.
 
 ## 0.6.1
 
