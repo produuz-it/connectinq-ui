@@ -10,10 +10,12 @@
  *   with the front's tutorials when it fills the `tutorials` slot.
  * - Tickets is the person's own tickets, with *New ticket* at the top, which opens the form
  *   (TicketForm). Both read the same in every front and language (`TICKETS`): a *ticket*, never
- *   an *issue*, so it is not taken for an issue of the product itself.
+ *   an *issue*, so it is not taken for an issue of the product itself. With `loadThread` and
+ *   `postMessage` each ticket opens its conversation with the team (TicketThread).
  *
  * The front loads the notifications and the tickets when the panel opens (`opened`), words them,
- * and reacts to `notification-open`, `read-all`, `news-seen` and `ticket-sent`. The panel makes
+ * and reacts to `notification-open`, `read-all`, `news-seen`, `ticket-sent` and `thread-changed`
+ * (a conversation was read or written in: the list's counts are stale). The panel makes
  * no call of its own. A native <dialog> opened with `showModal()`; a click on the backdrop closes it.
  */
 import { computed, onMounted, ref, watch } from 'vue'
@@ -22,7 +24,7 @@ import { useIsPhone } from '../display'
 import HelpBook from './HelpBook.vue'
 import NotificationList from './NotificationList.vue'
 import TicketForm, { type TicketLabels } from './TicketForm.vue'
-import type { HelpBook as Book, NotificationRow, ReportContext, ReportDraft, TicketRow } from './index'
+import type { HelpBook as Book, NotificationRow, ReportContext, ReportDraft, TicketRow, TicketThread } from './index'
 
 export type SupportTab = 'notifications' | 'help' | 'ticket'
 
@@ -58,11 +60,17 @@ const props = withDefaults(defineProps<{
   context?: () => ReportContext
   tickets?: TicketRow[]
   focusTicket?: string
+  /** Reads a ticket's conversation and marks it read; with `postMessage`, a ticket opens its conversation. */
+  loadThread?: (key: string) => Promise<TicketThread>
+  postMessage?: (key: string, text: string) => Promise<void>
+  /** How often an open conversation is read again, in milliseconds (10 s when not given). */
+  threadPollMs?: number
   /** The tab to open on next time; Notifications when not given. */
   startTab?: SupportTab
 }>(), {
   chapter: undefined, newsChapter: undefined, imageUrl: undefined, notificationsLoading: false, notificationsError: undefined,
   notificationsMore: undefined, send: undefined, context: undefined, tickets: undefined, focusTicket: undefined, startTab: undefined,
+  loadThread: undefined, postMessage: undefined, threadPollMs: undefined,
 })
 
 /** The name of the ticket tab, the same in every front and language. */
@@ -74,6 +82,7 @@ const emit = defineEmits<{
   'read-all': []
   'news-seen': []
   'ticket-sent': []
+  'thread-changed': [key: string]
 }>()
 const open = defineModel<boolean>({ default: false })
 const tab = defineModel<SupportTab>('tab', { default: 'notifications' })
@@ -139,7 +148,8 @@ const tabs = computed(() => [
       </HelpBook>
       <div v-else-if="tab === 'ticket' && send" class="sp-body padded">
         <TicketForm :labels="labels" :send="send" :context="context" :tickets="tickets" :focus="focusTicket" :phone="phone"
-                    @sent="emit('ticket-sent')" />
+                    :load-thread="loadThread" :post-message="postMessage" :poll-ms="threadPollMs"
+                    @sent="emit('ticket-sent')" @thread-changed="(key) => emit('thread-changed', key)" />
       </div>
     </div>
   </dialog>
