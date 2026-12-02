@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+- **Switch**: the knob is a square inside the square track, no longer a circle: lighter than
+  the track when off, a light tint of the accent when on (`--cq-switch-knob`,
+  `--cq-switch-knob-on`, with their dark-theme values).
+
 ## 0.11.0
 
 - *produuz.it Manage* is renamed **produuz.it Manager**: the platform key is `manager` (it was

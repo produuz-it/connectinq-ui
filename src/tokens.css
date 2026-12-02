@@ -47,6 +47,9 @@
   --cq-art-bg: #f4f2ee;
   --cq-art-ink: #565350;
   --cq-hover: rgba(26, 25, 24, 0.04);
+  /* A switch's knob: a square inside the track, lighter than the track it sits on. */
+  --cq-switch-knob: #ffffff;
+  --cq-switch-knob-on: #fde0c4;
   /* Floating panels (menus, dialogs, toasts) are the one place a shadow is allowed. */
   --cq-float-shadow: 0 6px 24px rgba(35, 31, 32, 0.14);
   /* The heat grid's ordered ramp, light to dark, the same in both themes: the light steps carry
@@ -89,5 +92,6 @@
   --cq-art-bg: #2a2826;
   --cq-art-ink: #b2ada8;
   --cq-hover: rgba(255, 255, 255, 0.06);
+  --cq-switch-knob: #b2ada8;
   --cq-float-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
 }
