@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text size</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;700;800&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<style>
+  :root {
+    --accent: #f5841f;
+    --dark: #231F20;
+    --border: #e2e2e2;
+    --bg-soft: #faf7f5;
+    --muted: #6b6566;
+    --ok: #2e7d32;
+    /* The ConnectinQ colours, as in src/tokens.css */
+    --c-orange: #f5841f; --c-vermilion: #f26322; --c-magenta: #8a2788;
+    --c-violet: #5d2b85; --c-indigo: #301b5a; --c-navy: #152559;
+    --n50: #f4f4f3; --n100: #e6e5e4; --n200: #cdcbc9; --n400: #7d7a76; --n500: #565350;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Raleway, sans-serif; font-variant-numeric: lining-nums tabular-nums;
+         color: var(--dark); margin: 0; line-height: 1.55; background: #fff; }
+  main { max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; }
+
+  .cover { color: #fff; padding: 44px 0 34px; margin-bottom: 28px;
+    background:
+      radial-gradient(ellipse 60% 120% at 0% 0%, var(--c-orange) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 110% at 22% 100%, var(--c-vermilion) 0%, transparent 62%),
+      radial-gradient(ellipse 50% 120% at 45% 10%, var(--c-magenta) 0%, transparent 62%),
+      radial-gradient(ellipse 50% 120% at 66% 90%, var(--c-violet) 0%, transparent 62%),
+      radial-gradient(ellipse 50% 120% at 85% 10%, var(--c-indigo) 0%, transparent 62%),
+      var(--c-navy); }
+  .cover .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .cover .in > * { max-width: 680px; margin-left: auto; }
+  .cover h1 { margin: 0 0 8px; font-size: 2rem; font-weight: 800; }
+  .cover h1::after { content: "."; }
+  .cover p { margin: 0; }
+  .cover .meta { font-size: .84rem; margin-top: 12px; opacity: .9; }
+  .cover code { background: rgba(255,255,255,.16); color: #fff; }
+
+  h2 { font-size: 1.3rem; font-weight: 800; margin: 42px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; font-weight: 700; margin: 28px 0 8px; }
+  code, .mono { font-family: "Roboto Mono", monospace; font-size: .84em; }
+  code { background: var(--bg-soft); border-radius: 4px; padding: 1px 5px; }
+  .tw { overflow-x: auto; }
+  table.doc { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .88rem; }
+  table.doc th, table.doc td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.doc th { background: var(--bg-soft); }
+  td.ok { color: var(--ok); font-weight: 700; } td.bad { color: #b42318; font-weight: 700; }
+  ul, ol { padding-left: 22px; } li { margin: 4px 0; }
+
+  /* mock stage */
+  .stage { background: #f4f4f6; border-radius: 8px; padding: 18px; margin: 14px 0 6px; overflow-x: auto; }
+  .stage.row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start; }
+  .cap { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .new { outline: 2px dashed var(--accent); outline-offset: 3px; }
+  figure.shot { margin: 0; flex: 1 1 300px; min-width: 0; max-width: 340px; }
+  figure.shot.wide { max-width: none; flex-basis: 100%; }
+  figure.shot img { display: block; width: 100%; height: auto; border: 1px solid #d8d8d8; background: #fff; }
+  figure.shot.pshot { flex: 0 1 200px; max-width: 220px; }
+
+  /* the account menu, drawn like connectinq-ui's AccountMenu */
+  .acc { width: 300px; background: #fff; border: 1px solid var(--n100); box-shadow: 0 6px 24px rgba(35,31,32,.14);
+         font-family: Raleway, sans-serif; font-size: 13px; color: var(--dark); }
+  .acc .who { padding: 12px 14px; border-bottom: 1px solid var(--n100); line-height: 1.35; }
+  .acc .who b { display: block; font-size: 14px; }
+  .acc .who small { display: block; color: var(--n500); font-size: 11.5px; }
+  .acc .block { padding: 10px 14px 12px; border-bottom: 1px solid var(--n100); }
+  .acc .head { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--n500); margin-bottom: 8px; }
+  .acc .lang { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; }
+  .acc .lang.on { background: #fff3e6; }
+  .seg { display: flex; border: 1px solid var(--n200); }
+  .seg span { flex: 1; height: 32px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; border-right: 1px solid var(--n200); white-space: nowrap; }
+  .seg span:last-child { border-right: none; }
+  .seg span.on { background: var(--dark); color: #fff; }
+  .seg .A { font-weight: 800; line-height: 1; }
+  .seg .A.s { font-size: 11px; } .seg .A.m { font-size: 14px; } .seg .A.l { font-size: 17px; }
+  .acc .out { padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+  .acc .hint { font-size: 11px; color: var(--n500); margin-top: 6px; }
+
+  /* 360 px phone with the account sheet */
+  .phone { width: 360px; height: 640px; border: 10px solid #1d1b1a; border-radius: 30px; overflow: hidden; position: relative; background: #fff; font-family: Raleway, sans-serif; }
+  .phone .bar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--n100); font-weight: 800; font-size: 15px; }
+  .phone .bar .tag { font-size: 10px; font-weight: 800; background: var(--dark); color: #fff; padding: 1px 6px; letter-spacing: .08em; }
+  .phone .body { padding: 14px; font-size: 13px; color: var(--n500); }
+  .phone .scrim { position: absolute; inset: 0; background: rgba(26,25,24,.35); }
+  .phone .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; }
+  .phone .sheet .acc { width: auto; border: 0; box-shadow: none; }
+  .phone .sheet .seg span { height: 44px; font-size: 13px; }
+
+  @media (max-width: 600px) {
+    .cover h1 { font-size: 1.6rem; }
+    .cover .in > * { margin-left: 0; }
+    figure.shot { max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover"><div class="in">
+  <h1>Text size</h1>
+  <p>Compact, Normal and Large, chosen next to the theme in every front built on connectinq-ui. The whole page scales: text, spacing, rows, buttons and panels.</p>
+  <div class="meta">2026-12-01 · Decided, not built · Markdown: <code>docs/text-size-proposal.md</code></div>
+</div></div>
+
+<main>
+
+<h2>1. Goal</h2>
+<p>Every front built on connectinq-ui gets a <b>Text size</b> row under <b>Theme</b> in the account menu: <b>Compact</b>, <b>Normal</b> and <b>Large</b>. Normal is what the fronts draw today and stays the default.</p>
+
+<h2>2. How: one scale on the page</h2>
+<p>The page is scaled as a whole with CSS <code>zoom</code> on <code>&lt;html&gt;</code>: 87.5 % for Compact, 100 % for Normal, 112.5 % for Large, set by connectinq-ui with one attribute (<code>data-cq-size</code>), the way the theme is set today. Writing every size in <code>rem</code> gives the same result and means rewriting about 760 sizes written in pixels here and about 5 900 in the fronts, so it was not taken.</p>
+
+<h2>3. What the test showed</h2>
+<p>Tested on a test build of one front with Playwright, nothing saved: four scales, a 1 400 × 900 window and a 1 024 × 768 tablet, five data screens, a 390 px phone and three browser engines. The fixes of §4 were tried as a temporary patch, removed afterwards.</p>
+
+<h3>3.1 The three sizes, with the fixes</h3>
+<div class="stage row">
+  <figure class="shot"><p class="lbl">Compact · 87.5 %</p><img src="img/text-size/dashboard-compact.png" alt="A dashboard at the compact size: smaller text, more room"></figure>
+  <figure class="shot"><p class="lbl">Normal · 100 %</p><img src="img/text-size/dashboard-normal.png" alt="A dashboard at the normal size, as it is today"></figure>
+  <figure class="shot"><p class="lbl">Large · 112.5 %</p><img src="img/text-size/dashboard-large.png" alt="A dashboard at the large size: larger text, everything still fits the window"></figure>
+</div>
+<p class="cap">A dashboard in a 1 400 × 900 window, as the patched front draws it. Every size fills the window exactly, and no text is cut.</p>
+
+<div class="stage row">
+  <figure class="shot"><p class="lbl">Compact</p><img src="img/text-size/account-menu-compact.png" alt="The account menu at the compact size, beside its button at the foot of the side menu"></figure>
+  <figure class="shot"><p class="lbl">Normal</p><img src="img/text-size/account-menu-normal.png" alt="The account menu at the normal size"></figure>
+  <figure class="shot"><p class="lbl">Large</p><img src="img/text-size/account-menu-large.png" alt="The account menu at the large size, still beside its button"></figure>
+</div>
+<p class="cap">The account menu at each size: it opens beside its button at the foot of the side menu, and the side menu still fits the window.</p>
+
+<div class="stage row">
+  <figure class="shot pshot"><p class="lbl">Compact</p><img src="img/text-size/phone-compact.png" alt="The hours screen on a 390 px phone at the compact size"></figure>
+  <figure class="shot pshot"><p class="lbl">Normal</p><img src="img/text-size/phone-normal.png" alt="The hours screen on a 390 px phone at the normal size"></figure>
+  <figure class="shot pshot"><p class="lbl">Large</p><img src="img/text-size/phone-large.png" alt="The hours screen on a 390 px phone at the large size"></figure>
+</div>
+<p class="cap">A 390 px phone. Nothing scrolls sideways at any size; at Compact the tabs and rows are smaller than a finger needs (§6).</p>
+
+<h3>3.2 What <code>zoom</code> alone does</h3>
+<div class="stage row">
+  <figure class="shot" style="max-width:480px"><p class="lbl">Large, no fixes: the page overflows</p><img src="img/text-size/raw-large-overflow.png" alt="Large without the fixes: the account and Settings leave the bottom of the window"></figure>
+  <figure class="shot" style="max-width:480px"><p class="lbl">Large, no fixes: a menu lands off its button</p><img src="img/text-size/raw-large-menu.png" alt="Large without the fixes: the archived projects menu opens far from its button and is cut by the right edge"></figure>
+</div>
+<p class="cap">Left: the frame is 1 013 px high in a 900 px window, so Settings and the account leave the screen. Right: the <i>Archived</i> menu opens 26 px off its button and is cut by the right edge.</p>
+
+<div class="tw"><table class="doc">
+  <tr><th></th><th><code>zoom</code> alone</th><th>With the fixes</th></tr>
+  <tr><td>Clicks land on what is drawn</td><td class="ok">Yes, every scale</td><td class="ok">Yes</td></tr>
+  <tr><td>The frame fills the window</td><td class="bad">A strip left at 87.5 %; 113 px over at 112.5 %, 225 px at 125 %</td><td class="ok">Yes, every scale, both windows</td></tr>
+  <tr><td>Menus open beside their button</td><td class="bad">Up to 288 px away, some off the screen</td><td class="ok">Yes</td></tr>
+  <tr><td>Text cut, sideways scroll (5 screens, desk and phone)</td><td>—</td><td class="ok">None</td></tr>
+  <tr><td>Charts</td><td>—</td><td class="ok">Sharp: none draws on a canvas</td></tr>
+</table></div>
+
+<div class="tw"><table class="doc">
+  <tr><th>Engine</th><th>How it treats <code>zoom</code></th><th>With the fixes</th></tr>
+  <tr><td>Chrome 158</td><td>Standard: viewport units and measured positions are scaled</td><td class="ok">Correct</td></tr>
+  <tr><td>Firefox 142</td><td>Standard, as Chrome</td><td class="ok">Correct</td></tr>
+  <tr><td>WebKit 26 (Safari)</td><td>The older way: neither is scaled</td><td class="ok">Correct, because the fixes measure instead of assuming</td></tr>
+</table></div>
+<p>Not tested yet: a real iPad, the guided tours and dragging on a timeline. They are part of the check in step 4.</p>
+
+<h2>4. The three fixes</h2>
+<ol>
+  <li><b>Viewport units.</b> Every <code>100dvh</code>, <code>100vh</code> and <code>100vw</code> becomes <code>calc(100dvh / var(--cq-viewport-scale, 1))</code>. connectinq-ui measures the factor when the size is applied (a hidden <code>100vh</code> box against the window): the zoom in Chrome and Firefox, 1 in WebKit. There are 26 here.</li>
+  <li><b>Positions measured on screen.</b> One helper, <code>screenToCss()</code>, turns a measured box and the window size into CSS pixels by the measured ratio between an element's box on screen and its own width. <code>PopButton</code>, the tours, <code>DataTable</code> and every front's own placing code use it.</li>
+  <li><b>Printing.</b> A print style puts the zoom back to 100 %, so a printed page is the same at every size.</li>
+</ol>
+
+<h2>5. Where the choice is kept</h2>
+<p>As with the theme, connectinq-ui only applies the choice and keeps a copy in the browser to paint the first screen; the front decides where the choice lives. Decided: on the account, like the theme, so it is the same in every application and device.</p>
+
+<h2>6. The control</h2>
+<div class="stage row">
+  <div>
+    <p class="lbl">Desk, mouse</p>
+    <div class="acc">
+      <div class="who"><b>Account name</b><small>name@example.invalid</small><small>Company</small></div>
+      <div class="block"><div class="head">Language</div><div class="lang on">English <span class="mdi mdi-check" style="color:var(--accent)"></span></div><div class="lang">Nederlands</div></div>
+      <div class="block"><div class="head">Theme</div>
+        <div class="seg"><span class="on"><i class="mdi mdi-white-balance-sunny"></i>Light</span><span><i class="mdi mdi-weather-night"></i>Dark</span><span><i class="mdi mdi-theme-light-dark"></i>Auto</span></div></div>
+      <div class="block new"><div class="head">Text size</div>
+        <div class="seg"><span><i class="A s">A</i>Compact</span><span class="on"><i class="A m">A</i>Normal</span><span><i class="A l">A</i>Large</span></div></div>
+      <div class="out"><i class="mdi mdi-logout"></i>Sign out</div>
+    </div>
+  </div>
+  <div>
+    <p class="lbl">Phone, touch: no Compact</p>
+    <div class="phone">
+      <div class="bar"><i class="mdi mdi-menu"></i>Hours<span class="tag">TEST</span></div>
+      <div class="body">Week sheet</div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="acc">
+          <div class="who"><b>Account name</b><small>Company</small></div>
+          <div class="block"><div class="head">Theme</div>
+            <div class="seg"><span class="on"><i class="mdi mdi-white-balance-sunny"></i>Light</span><span><i class="mdi mdi-weather-night"></i>Dark</span><span><i class="mdi mdi-theme-light-dark"></i>Auto</span></div></div>
+          <div class="block new"><div class="head">Text size</div>
+            <div class="seg"><span class="on"><i class="A m">A</i>Normal</span><span><i class="A l">A</i>Large</span></div></div>
+          <div class="out"><i class="mdi mdi-logout"></i>Sign out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap">New, outlined: the <b>Text size</b> row under <b>Theme</b>, drawn like it, with a letter at the size each button gives. The screen changes as soon as a button is pressed. On a touch screen Compact is left out, since it makes a 44 px button 38.5 px.</p>
+
+<h2>7. Steps</h2>
+<ol>
+  <li><b>connectinq-ui</b>: <code>size.ts</code> (the choice, <code>applySize()</code>, the factor, <code>screenToCss()</code>, the browser copy), the scales and the print reset in <code>tokens.css</code>, the 26 viewport units, <code>PopButton</code>, the tours and <code>DataTable</code> on the helper, a <code>sizes</code> row in <code>AccountMenu</code> (left out on touch screens), the first-paint line in the README, a test that fails on a bare viewport unit, a <code>CHANGELOG.md</code> line and a version bump.</li>
+  <li><b>Where the account keeps it</b>: a field beside the theme, read with the account and saved when the row changes.</li>
+  <li><b>Each front</b>: the first-paint line, the choice beside the theme, the row's texts, its own viewport units and placing code:
+    <div class="tw"><table class="doc">
+      <tr><th>Front</th><th>Viewport units</th><th>Files with placing code</th></tr>
+      <tr><td>Planner</td><td class="mono">12</td><td class="mono">4</td></tr>
+      <tr><td>Manage</td><td class="mono">6</td><td class="mono">1</td></tr>
+      <tr><td>Saw Splitter</td><td class="mono">6</td><td class="mono">6</td></tr>
+      <tr><td>MOB LITE</td><td class="mono">2</td><td class="mono">0</td></tr>
+      <tr><td>Supplier portal</td><td class="mono">4</td><td class="mono">0</td></tr>
+    </table></div></li>
+  <li><b>Check</b>: the test scripts become a Playwright check in one front, in Chrome, Firefox and WebKit at the three sizes; the other fronts by hand once, and Safari on a real iPad once.</li>
+</ol>
+
+<h2>8. Things to know</h2>
+<ul>
+  <li><b>Layout breakpoints read the real window.</b> At Large a 1 024 px tablet has the room of a 910 px window and keeps the desk layout; none of the screens tested overflowed.</li>
+  <li><b>The smallest text gets smaller.</b> About 35 sizes here sit between 9.5 and 11 px; at Compact a 10 px label is 8.75 px. Compact is for large monitors.</li>
+  <li><b>Placing code left out</b> stays right at Normal and is off by the scale at the other sizes. The viewport-unit test cannot catch it; the list in step 3 covers today's code.</li>
+</ul>
+
+<h2>9. Decisions</h2>
+<p>Taken by the product owner on 2026-12-01.</p>
+<div class="tw"><table class="doc">
+  <tr><th>#</th><th>Question</th><th>Decision</th></tr>
+  <tr><td>D1</td><td>The scales</td><td>87.5 / 100 / 112.5 %</td></tr>
+  <tr><td>D2</td><td>The names in the menu</td><td>Compact, Normal, Large</td></tr>
+  <tr><td>D3</td><td>Compact on touch screens</td><td>Not offered: only Normal and Large</td></tr>
+  <tr><td>D4</td><td>Where the choice is kept</td><td>On the account, like the theme: the same in every application and device</td></tr>
+</table></div>
+</main>
+
+</body>
+</html>
