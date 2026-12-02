@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+
+- *produuz.it Manage* is renamed **produuz.it Manager**: the platform key is `manager` (it was
+  `manage`), its mark `MARKS.produuzitManager` (`marks/produuzit-manager.svg`), drawn with the
+  produuz.it mark's proportions (legs 2.24 beam sections long, the outline not shrunk).
+- `SwitcherEntry.beta`: an application not finished yet carries a **BETA** tag beside its name in
+  the switcher, the same word in every language. `PLATFORM.manager` has it.
+
 ## 0.10.0
 
 - **A conversation about a ticket.** In `TicketForm` (and so in `SupportPanel`'s *Tickets* tab) a

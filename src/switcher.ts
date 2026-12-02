@@ -19,6 +19,8 @@ export interface SwitcherEntry {
   glyph?: string
   tile?: string
   ink?: string
+  /** An application not finished yet: a BETA tag beside its name, the same word in every language. */
+  beta?: boolean
 }
 
 export interface SwitcherLabels {

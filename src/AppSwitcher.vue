@@ -29,7 +29,7 @@ const shown = computed(() => props.entries.some((entry) => entry.href))
           <img v-if="app.logo" :src="app.logo" alt="" />
           <svg v-else viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path :d="app.glyph" :style="{ fill: app.ink }" /></svg>
         </span>
-        <span class="text"><b>{{ app.name }}</b><small>{{ app.what }}</small></span>
+        <span class="text"><b>{{ app.name }}<span v-if="app.beta" class="beta">BETA</span></b><small>{{ app.what }}</small></span>
         <svg v-if="!app.href" class="check" viewBox="0 0 24 24" width="20" height="20" role="img" :aria-label="labels.current"><path :d="GLYPH_CHECK" fill="currentColor" /></svg>
       </component>
     </template>
@@ -63,6 +63,10 @@ const shown = computed(() => props.entries.some((entry) => entry.href))
 .tile.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .text { flex: 1; min-width: 0; line-height: 1.3; }
 .text b { display: block; font-size: 14px; font-weight: 500; }
+.beta {
+  display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-left: 8px; vertical-align: 1px;
+  border: 1px solid currentColor; color: var(--cq-accent-hover); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; line-height: 1;
+}
 .text small { display: block; font-size: 12px; color: var(--cq-n500); }
 .check { flex: none; color: var(--cq-accent-hover); }
 
