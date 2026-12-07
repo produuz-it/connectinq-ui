@@ -2,14 +2,16 @@
 /**
  * The user area at the foot of the menu: the avatar and the name (with an optional badge, such as
  * a level), and a panel with who is signed in, the front's own blocks (default slot), the
- * language, the theme (when the front passes `themes`), and the sign-out. In the rail only the
- * avatar shows. The front passes the texts and reacts to `language`, `theme` and `sign-out`; where
- * a choice is kept and what signing out does are the front's. On a phone (`phone`)
+ * language, the theme (when the front passes `themes`), the text size (when it passes `sizes`), and
+ * the sign-out. In the rail only the avatar shows. The front passes the texts and reacts to
+ * `language`, `theme`, `size` and `sign-out`; where a choice is kept and what signing out does are
+ * the front's. Compact is left out on a touch screen, where it would make buttons too small. On a phone (`phone`)
  * the panel is a full-width sheet above the button, which sits at the foot of the drawer.
  */
 import { computed } from 'vue'
 import { LucideCheck, LucideLogOut, LucideMoon, LucideSun, LucideSunMoon } from '@lucide/vue'
 import PopButton from './PopButton.vue'
+import { canCompact, type SizeChoice } from './size'
 
 const props = defineProps<{
   name: string
@@ -21,10 +23,13 @@ const props = defineProps<{
   badge?: { label: string; tone?: 'warn' }
   languages: { value: string; label: string }[]
   language: string
-  labels: { title: string; language: string; signOut: string; signOutHint?: string; languageNote?: string; theme?: string }
+  labels: { title: string; language: string; signOut: string; signOutHint?: string; languageNote?: string; theme?: string; size?: string }
   /** The theme choices, `light`, `dark` and `auto`, with the front's words; without them there is no theme row. */
   themes?: { value: 'light' | 'dark' | 'auto'; label: string }[]
   theme?: string
+  /** The text sizes, `compact`, `normal` and `large`, with the front's words; without them there is no size row. */
+  sizes?: { value: SizeChoice; label: string }[]
+  size?: string
   /** A failure to show under the languages, in the front's words. */
   error?: string
   /** Signing out has started: the button stops answering. */
@@ -32,9 +37,12 @@ const props = defineProps<{
   rail?: boolean
   phone?: boolean
 }>()
-const emit = defineEmits<{ language: [value: string]; theme: [value: 'light' | 'dark' | 'auto']; 'sign-out': []; open: [] }>()
+const emit = defineEmits<{ language: [value: string]; theme: [value: 'light' | 'dark' | 'auto']; size: [value: SizeChoice]; 'sign-out': []; open: [] }>()
 
 const THEME_ICONS = { light: LucideSun, dark: LucideMoon, auto: LucideSunMoon }
+
+/** The sizes offered on this device: no Compact on a touch screen. */
+const sizeRow = computed(() => (props.sizes ?? []).filter((option) => option.value !== 'compact' || canCompact()))
 
 const initials = computed(() => {
   if (props.initials) return props.initials
@@ -80,6 +88,15 @@ const initials = computed(() => {
         </button>
       </div>
     </div>
+    <div v-if="sizeRow.length" class="block">
+      <div class="pop-head">{{ labels.size }}</div>
+      <div class="themes" role="radiogroup" :aria-label="labels.size">
+        <button v-for="option in sizeRow" :key="option.value" type="button" role="radio" class="theme" :class="{ on: size === option.value }"
+                :aria-checked="size === option.value" @click="emit('size', option.value)">
+          <span class="letter" :class="option.value" aria-hidden="true">A</span> <span>{{ option.label }}</span>
+        </button>
+      </div>
+    </div>
     <div class="block">
       <button type="button" class="pop-row" :disabled="leaving" @click="emit('sign-out')">
         <LucideLogOut :size="16" /> <span class="grow">{{ labels.signOut }}</span>
@@ -122,5 +139,9 @@ const initials = computed(() => {
 .theme:last-child { border-right: 0; }
 .theme:hover { background: var(--cq-n50); }
 .theme.on { background: var(--cq-ink); color: var(--cq-white); }
+/* The letter at the size each button gives. */
+.letter { font-weight: 800; line-height: 1; font-size: 14px; }
+.letter.compact { font-size: 11px; }
+.letter.large { font-size: 17px; }
 @media (max-width: 599px) { .theme { min-height: 44px; } }
 </style>

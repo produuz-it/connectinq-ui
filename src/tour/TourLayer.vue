@@ -16,6 +16,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { LucideArrowRight, LucideExternalLink, LucideGraduationCap, LucideMousePointerClick, LucidePointer, LucideRoute } from '@lucide/vue'
 import { useIsPhone } from '../display'
+import { rectToCss, screenToCss } from '../size'
 import type { TourEngine, TourStep } from './engine'
 import { blockersAround, lightAround, placeCard as cardPlace, type Box } from './geometry'
 
@@ -103,8 +104,9 @@ function same<T extends object>(a: T | null, b: T | null) {
 }
 
 function placeCard() {
-  const vw = document.documentElement.clientWidth
-  const vh = window.innerHeight
+  // In the page's CSS pixels, which differ from the screen's at a text size other than Normal.
+  const vw = screenToCss(document.documentElement.clientWidth)
+  const vh = screenToCss(window.innerHeight)
   if (view.value.width !== vw || view.value.height !== vh) view.value = { width: vw, height: vh }
   const height = card.value?.offsetHeight ?? 0
   const next = { ...cardPlace(centred.value ? null : light.value, view.value, height, phone.value), shown: height > 0 }
@@ -119,15 +121,15 @@ function tick() {
   if (!now || state.moving) return
   const name = phone.value && now.phoneTarget ? now.phoneTarget : now.target
   if (!element || !element.isConnected || element.dataset.tour !== name) element = props.engine.onItsPage(now) ? find(name) : null
-  const box = element?.getBoundingClientRect()
+  const box = element ? rectToCss(element.getBoundingClientRect()) : null
   if (element && box && box.width > 0 && box.height > 0) {
     if (!revealed) {
       revealed = true
       // Not inside a drawer, sheet or dialog: those slide in on their own and never scroll the page.
-      const outside = box.top < 0 || box.bottom > window.innerHeight
+      const outside = box.top < 0 || box.bottom > screenToCss(window.innerHeight)
       if (outside && !element.closest('dialog, .side-panel, .pop-panel')) element.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
-    const lit = lightAround(box, document.documentElement.clientWidth)
+    const lit = lightAround(box, screenToCss(document.documentElement.clientWidth))
     if (!same(light.value, lit)) light.value = lit
     centred.value = false
   } else {
@@ -263,7 +265,7 @@ onBeforeUnmount(() => listen(false))
 .tour-light { position: fixed; border: 2px solid var(--cq-accent); pointer-events: none; }
 .tour-card {
   position: fixed; pointer-events: auto; background: var(--cq-white); border: 1px solid var(--cq-n200); padding: 12px 16px 10px; font-size: 13px; line-height: 1.5;
-  color: var(--cq-n600); max-height: calc(100dvh - 32px); overflow: hidden auto; outline: none; box-shadow: var(--cq-float-shadow); text-align: left;
+  color: var(--cq-n600); max-height: calc(100dvh / var(--cq-viewport-scale, 1) - 32px); overflow: hidden auto; outline: none; box-shadow: var(--cq-float-shadow); text-align: left;
   text-transform: none; letter-spacing: normal; font-weight: 400;
 }
 .tc-h { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cq-n500); }

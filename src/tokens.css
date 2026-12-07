@@ -95,3 +95,13 @@
   --cq-switch-knob: #b2ada8;
   --cq-float-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
 }
+
+/* The text size, set by the front on <html data-cq-size="compact|large"> (connectinq-ui/size):
+   the whole page is scaled. Viewport units are divided by --cq-viewport-scale, which size.ts
+   measures when the size is applied, so a full-height frame still fills the window. A printed
+   page is always at Normal. */
+:root[data-cq-size="compact"] { zoom: 0.875; }
+:root[data-cq-size="large"] { zoom: 1.125; }
+@media print {
+  :root[data-cq-size] { zoom: 1; --cq-viewport-scale: 1 !important; }
+}

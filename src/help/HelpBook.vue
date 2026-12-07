@@ -112,5 +112,5 @@ const src = (name: string) => (props.imageUrl ? props.imageUrl(name) : name)
 .hb-figure figcaption, .hb-big figcaption { margin-top: 4px; font-size: 12px; color: var(--cq-n500); }
 .hb-big { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; background: var(--cq-white); cursor: zoom-out; }
 .hb-big figure { margin: 0; }
-.hb-big img { display: block; max-width: 100%; max-height: calc(100dvh - 80px); height: auto; }
+.hb-big img { display: block; max-width: 100%; max-height: calc(100dvh / var(--cq-viewport-scale, 1) - 80px); height: auto; }
 </style>

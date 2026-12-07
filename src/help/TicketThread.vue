@@ -170,7 +170,7 @@ function onKey(event: KeyboardEvent) {
 }
 .tt-chip.sent { color: var(--cq-ink); }
 .tt-chip.resolved { color: var(--cq-good-ink); }
-.tt-list { display: flex; flex-direction: column; gap: 10px; max-height: 52dvh; overflow-y: auto; padding: 2px; }
+.tt-list { display: flex; flex-direction: column; gap: 10px; max-height: calc(52dvh / var(--cq-viewport-scale, 1)); overflow-y: auto; padding: 2px; }
 .tt-hint { margin: 0; font-size: 12px; color: var(--cq-n500); }
 .tt-msg { max-width: 85%; align-self: flex-start; padding: 8px 11px; background: var(--cq-n50); border-left: 3px solid var(--cq-n300); }
 .tt-msg.mine { align-self: flex-end; background: var(--cq-selected); border-left: 0; border-right: 3px solid var(--cq-accent); }

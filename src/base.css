@@ -151,7 +151,7 @@ table.cq tr.on td:first-child { box-shadow: inset 3px 0 0 var(--cq-accent); }
 /* ── Dialogs (ModalDialog.vue) ────────────────────────────────────────── */
 dialog.cq-dialog {
   padding: 0; border: 1px solid var(--cq-n200); background: var(--cq-white); color: var(--cq-ink);
-  box-shadow: var(--cq-float-shadow); max-height: calc(100dvh - 32px); max-width: calc(100vw - 32px);
+  box-shadow: var(--cq-float-shadow); max-height: calc(100dvh / var(--cq-viewport-scale, 1) - 32px); max-width: calc(100vw / var(--cq-viewport-scale, 1) - 32px);
   overscroll-behavior: contain; font-size: 13px;
   /* A <dialog> inherits from where it sits in the page, even drawn in the top layer: one opened
      from a centred or tracked-caps label must not come out centred or in caps. */
@@ -160,10 +160,10 @@ dialog.cq-dialog {
 /* The backdrop traps scroll gestures too, so the page under a modal does not move. */
 dialog.cq-dialog::backdrop { background: var(--cq-scrim); overflow: hidden; overscroll-behavior: contain; }
 dialog.cq-dialog > .dlg { display: flex; flex-direction: column; max-height: inherit; min-height: 0; }
-dialog.cq-dialog--side { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; border-width: 0 0 0 1px; }
+dialog.cq-dialog--side { margin: 0 0 0 auto; height: calc(100dvh / var(--cq-viewport-scale, 1)); max-height: calc(100dvh / var(--cq-viewport-scale, 1)); border-width: 0 0 0 1px; }
 dialog.cq-dialog--side > .dlg { height: 100%; }
-dialog.cq-dialog--sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; max-height: 88dvh; border-width: 1px 0 0; }
-dialog.cq-dialog--full { margin: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; box-shadow: none; }
+dialog.cq-dialog--sheet { margin: auto 0 0; width: calc(100vw / var(--cq-viewport-scale, 1)); max-width: calc(100vw / var(--cq-viewport-scale, 1)); max-height: calc(88dvh / var(--cq-viewport-scale, 1)); border-width: 1px 0 0; }
+dialog.cq-dialog--full { margin: 0; width: calc(100vw / var(--cq-viewport-scale, 1)); max-width: calc(100vw / var(--cq-viewport-scale, 1)); height: calc(100dvh / var(--cq-viewport-scale, 1)); max-height: calc(100dvh / var(--cq-viewport-scale, 1)); border: 0; box-shadow: none; }
 dialog.cq-dialog--full > .dlg { height: 100%; }
 .dlg-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 8px 8px 18px; border-bottom: 1px solid var(--cq-n100); }
 .dlg-head .ttl { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -173,7 +173,7 @@ dialog.cq-dialog--sheet .grab { width: 36px; height: 4px; background: var(--cq-n
 
 /* ── The toast (ToastMessage.vue) ────────────────────────────────────── */
 .cq-toast {
-  position: fixed; z-index: 90; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 24px));
+  position: fixed; z-index: 90; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw / var(--cq-viewport-scale, 1) - 24px));
   display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; background: var(--cq-ink); color: var(--cq-white);
   box-shadow: var(--cq-float-shadow); font-size: 13px; line-height: 1.45; border-left: 3px solid var(--cq-ink);
 }

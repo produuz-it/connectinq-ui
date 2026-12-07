@@ -157,14 +157,14 @@ const tabs = computed(() => [
 
 <style scoped>
 .cq-support {
-  margin: 0 0 0 auto; padding: 0; width: 760px; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  margin: 0 0 0 auto; padding: 0; width: 760px; max-width: calc(100vw / var(--cq-viewport-scale, 1)); height: calc(100dvh / var(--cq-viewport-scale, 1)); max-height: calc(100dvh / var(--cq-viewport-scale, 1));
   border: 0; border-left: 1px solid var(--cq-n200); background: var(--cq-white); color: var(--cq-ink);
   box-shadow: var(--cq-float-shadow); font-family: var(--cq-font); font-size: 13px; line-height: 1.5;
   text-align: start; text-transform: none; letter-spacing: normal; font-weight: 400; overscroll-behavior: contain;
 }
-.cq-support.phone { width: 100vw; border-left: 0; box-shadow: none; }
+.cq-support.phone { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; }
 /* A narrow window gives the panel all of it: a tablet upright, a split screen. */
-@media (max-width: 999px) { .cq-support { width: 100vw; border-left: 0; box-shadow: none; } }
+@media (max-width: 999px) { .cq-support { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; } }
 .cq-support::backdrop { background: var(--cq-scrim); }
 .sp { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .sp-head { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 18px; }

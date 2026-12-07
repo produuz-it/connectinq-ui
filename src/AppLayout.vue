@@ -94,7 +94,7 @@ const showTabs = () => (phone.value || props.folded) && props.tabs.length > 0
 </template>
 
 <style scoped>
-.cq-frame { height: 100vh; height: 100dvh; display: flex; background: var(--cq-white); color: var(--cq-ink); }
+.cq-frame { height: calc(100dvh / var(--cq-viewport-scale, 1)); display: flex; background: var(--cq-white); color: var(--cq-ink); }
 .cq-frame.phone { flex-direction: column; }
 .work { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .screen { flex: 1; min-height: 0; overflow: auto; }

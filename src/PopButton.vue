@@ -10,6 +10,7 @@
  */
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { cssViewport, rectToCss } from './size'
 
 // Two roots (the button and the teleported panel): what the parent sets goes on the button.
 defineOptions({ inheritAttrs: false })
@@ -34,26 +35,28 @@ const GAP = 6
 const EDGE = 8
 
 function position() {
-  const anchor = button.value?.getBoundingClientRect()
-  if (!anchor) return
+  if (!button.value) return
+  // In the page's CSS pixels, which differ from the screen's at a text size other than Normal.
+  const anchor = rectToCss(button.value.getBoundingClientRect())
+  const view = cssViewport()
   if (props.phone) {
     // Full width; above the button when it sits low (an account at the foot of a drawer).
     place.value = props.side === 'above'
-      ? { left: '0', right: '0', width: 'auto', bottom: `${Math.round(window.innerHeight - anchor.top + GAP)}px`, maxHeight: `${Math.round(anchor.top - GAP - EDGE)}px` }
+      ? { left: '0', right: '0', width: 'auto', bottom: `${Math.round(view.height - anchor.top + GAP)}px`, maxHeight: `${Math.round(anchor.top - GAP - EDGE)}px` }
       : { left: '0', right: '0', width: 'auto', top: `${Math.round(anchor.bottom + GAP)}px` }
     return
   }
-  const width = Math.min(props.width, window.innerWidth - 2 * EDGE)
+  const width = Math.min(props.width, view.width - 2 * EDGE)
   const fromLeft = props.side === 'right' ? anchor.right + GAP : anchor.left
-  const left = Math.max(EDGE, Math.min(fromLeft, window.innerWidth - width - EDGE))
+  const left = Math.max(EDGE, Math.min(fromLeft, view.width - width - EDGE))
   const style: Record<string, string> = { left: `${Math.round(left)}px`, width: `${width}px` }
   if (props.side === 'above') {
-    style.bottom = `${Math.round(window.innerHeight - anchor.top + GAP)}px`
+    style.bottom = `${Math.round(view.height - anchor.top + GAP)}px`
     style.maxHeight = `${Math.round(anchor.top - GAP - EDGE)}px`
   } else {
     const top = props.side === 'right' ? anchor.top : anchor.bottom + GAP
     style.top = `${Math.round(top)}px`
-    style.maxHeight = `${Math.round(window.innerHeight - top - EDGE)}px`
+    style.maxHeight = `${Math.round(view.height - top - EDGE)}px`
   }
   place.value = style
 }
@@ -135,7 +138,7 @@ defineExpose({ close })
   position: fixed; z-index: 61; background: var(--cq-white); border: 1px solid var(--cq-n200);
   box-shadow: var(--cq-float-shadow); overflow: auto; overscroll-behavior: contain; font-size: 13px; color: var(--cq-ink);
 }
-.pop-panel--sheet { border-width: 1px 0; max-height: 70vh; }
+.pop-panel--sheet { border-width: 1px 0; max-height: calc(70vh / var(--cq-viewport-scale, 1)); }
 .pop-head {
   font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--cq-n500); padding: 10px 14px 6px; display: flex; align-items: center; gap: 8px;

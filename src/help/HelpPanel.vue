@@ -129,13 +129,13 @@ const bookView = computed({
 
 <style scoped>
 .cq-help {
-  margin: 0 0 0 auto; padding: 0; width: 760px; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  margin: 0 0 0 auto; padding: 0; width: 760px; max-width: calc(100vw / var(--cq-viewport-scale, 1)); height: calc(100dvh / var(--cq-viewport-scale, 1)); max-height: calc(100dvh / var(--cq-viewport-scale, 1));
   border: 0; border-left: 1px solid var(--cq-n200); background: var(--cq-white); color: var(--cq-ink);
   box-shadow: var(--cq-float-shadow); font-family: var(--cq-font); font-size: 13px; line-height: 1.5;
   text-align: start; text-transform: none; letter-spacing: normal; font-weight: 400; overscroll-behavior: contain;
 }
-.cq-help.phone { width: 100vw; border-left: 0; box-shadow: none; }
-@media (max-width: 999px) { .cq-help { width: 100vw; border-left: 0; box-shadow: none; } }
+.cq-help.phone { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; }
+@media (max-width: 999px) { .cq-help { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; } }
 .cq-help::backdrop { background: var(--cq-scrim); }
 .hp { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .hp-head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 14px 10px 4px 18px; }

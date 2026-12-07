@@ -125,7 +125,7 @@ const isCurrent = (section: FrameSection) => !!section.current || (!isGroup(sect
   border-right: 1px solid var(--cq-n100); color: var(--cq-ink); font-size: 13px;
 }
 .cq-menu.rail { width: 56px; align-items: center; }
-.cq-menu.drawer { width: min(300px, calc(100vw - 48px)); border-right: 0; }
+.cq-menu.drawer { width: min(300px, calc(100vw / var(--cq-viewport-scale, 1) - 48px)); border-right: 0; }
 
 .head { height: 52px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 12px; }
 .rail .head { height: auto; flex-direction: column; gap: 4px; padding: 14px 0 6px; }

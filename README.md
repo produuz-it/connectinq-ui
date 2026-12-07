@@ -34,6 +34,7 @@ on floating panels.
 | `connectinq-ui/ToastMessage.vue` | One short message at the bottom of the screen. |
 | `connectinq-ui/TestTag.vue` | The `TEST` tag of a build that does not talk to production. |
 | `connectinq-ui/theme` | Light, dark or the device's choice: `applyTheme`, `resolveTheme`, and a browser copy for the first paint (`readLocalTheme`, `saveLocalTheme`). |
+| `connectinq-ui/size` | Compact, Normal or Large: `applySize`, `resolveSize`, `canCompact`, a browser copy for the first paint (`readLocalSize`, `saveLocalSize`), and `rectToCss`, `screenToCss`, `cssViewport`, `svgPoint` for code that places things from measured positions. |
 | `connectinq-ui/display` | `useIsPhone()` (below 600 px), `useIsWide()` (960 px and up). |
 | `connectinq-ui/glyphs` | The SVG paths the components draw (Material Design Icons, Apache 2.0). |
 
@@ -67,6 +68,23 @@ screen in the right theme, put this before the bundle in `index.html`, with the 
 
 ```html
 <script>try{var t=localStorage.getItem('app-theme');if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.cqTheme='dark'}catch(e){}</script>
+```
+
+The text size is `data-cq-size="compact"` or `"large"` on `<html>`, set by `applySize`: the page
+is scaled with CSS `zoom` (87.5 %, 112.5 %). Two things follow for a front's own code:
+
+- **Viewport units** are divided by the factor `applySize` measures: write
+  `calc(100dvh / var(--cq-viewport-scale, 1))`, never a bare `100dvh`, `100vh` or `100vw`.
+- **Positions measured on screen** are turned into CSS pixels before they are used as a length or
+  compared: `rectToCss()` for a `getBoundingClientRect()`, `screenToCss()` for a pointer position
+  (`clientX`) or a window measure (`innerWidth`), `cssViewport()` for the window. A raw rect and a
+  raw `clientX` are in different pixels in Safari. For a pointer on an SVG, `svgPoint()` replaces
+  `getScreenCTM()`, which is wrong under `zoom` in Firefox and Safari.
+
+To paint the first screen at the right size, put this beside the theme line, with the front's key:
+
+```html
+<script>try{var s=localStorage.getItem('app-size');if(s==='large'||(s==='compact'&&!matchMedia('(pointer: coarse)').matches))document.documentElement.dataset.cqSize=s}catch(e){}</script>
 ```
 
 ```ts

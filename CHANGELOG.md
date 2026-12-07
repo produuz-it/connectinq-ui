@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.12.0
+
+- **Text size**: Compact, Normal and Large (`connectinq-ui/size`). `applySize()` puts
+  `data-cq-size` on `<html>` and the page is scaled with CSS `zoom`, 87.5 % and 112.5 %
+  (tokens.css). A printed page is always at Normal. Compact on a touch screen draws Normal.
+- When a size is applied, `applySize()` measures how the engine treats `zoom` (Chrome and Firefox
+  scale viewport units and measured positions, Safari does not) and sets
+  `--cq-viewport-scale`. Every viewport unit here is divided by it, so the frame, the dialogs and
+  the panels still fill the window; `PopButton` and the guided tours place their panels with the
+  new `rectToCss()` and `cssViewport()`. `screenToCss()` turns a pointer position or a window
+  measure into CSS pixels, and `svgPoint()` maps a pointer into an SVG's units, since
+  `getScreenCTM()` is wrong under `zoom` in Firefox and Safari.
+- `AccountMenu`: a **Text size** row under the theme when the front passes `sizes`, with a letter
+  at the size each button gives; it emits `size`. Compact is left out on a touch screen.
+- The first-paint line for the size is in the README, beside the theme's.
+
 ## 0.11.1
 
 - **Switch**: the knob is a square inside the square track, no longer a circle: lighter than
