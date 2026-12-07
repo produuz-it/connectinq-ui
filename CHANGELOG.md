@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.13.0
+
+- **Screenshots on tickets**: `TicketForm` takes an `upload` prop (`TicketUpload`: `add`, `list`,
+  `remove`, and the front's `max`, `maxBytes` and `types`). The form then has a screenshot field
+  under the description: pictures pasted anywhere in the form, dropped or picked (the photo picker
+  on a phone) show as thumbnails with a remove button. Each is made smaller in the browser first
+  (at most 2560 px on the long side, WebP, or JPEG where the browser cannot write WebP; a small
+  picture and a GIF are sent as they are), and refused with its reason when it is not a picture
+  the front takes, too large, or one too many.
+- The ticket is sent first and its screenshots after it, each with a progress bar; `send` then
+  resolves to the new ticket's key. A screenshot that fails is marked and can be tried again
+  without sending the ticket twice.
+- `TicketThread` shows the ticket's screenshots above the messages (read with `upload.list`, again
+  every 8 minutes for fresh addresses) and, while the ticket takes messages, adds and removes them.
+  `TicketRow` gains `files` (a count shown in the list) and `filesRemoved`.
+- `SupportPanel` and `HelpPanel` pass `upload` on. New words in the labels, all optional:
+  `screenshots`, `addScreenshots`, `screenshotsHint`, `screenshotsKept`, `screenshotsRemoved`,
+  `removeScreenshot`, `shotTooLarge`, `shotWrongType`, `shotTooMany`, `shotsFailed`,
+  `shotsListFailed`, `retry`.
+- `connectinq-ui/help` exports `putWithProgress()` (a PUT to a signed address with upload
+  progress) and `formatBytes()`.
+
 ## 0.12.0
 
 - **Text size**: Compact, Normal and Large (`connectinq-ui/size`). `applySize()` puts

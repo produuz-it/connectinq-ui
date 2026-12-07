@@ -24,7 +24,7 @@ import { useIsPhone } from '../display'
 import HelpBook from './HelpBook.vue'
 import NotificationList from './NotificationList.vue'
 import TicketForm, { type TicketLabels } from './TicketForm.vue'
-import type { HelpBook as Book, NotificationRow, ReportContext, ReportDraft, TicketRow, TicketThread } from './index'
+import type { HelpBook as Book, NotificationRow, ReportContext, ReportDraft, TicketRow, TicketThread, TicketUpload } from './index'
 
 export type SupportTab = 'notifications' | 'help' | 'ticket'
 
@@ -56,7 +56,7 @@ const props = withDefaults(defineProps<{
   notificationsError?: string
   notificationsMore?: string
   /** Sends a ticket; without it there is no Tickets tab. */
-  send?: (draft: ReportDraft, context: ReportContext) => Promise<void>
+  send?: (draft: ReportDraft, context: ReportContext) => Promise<string | void>
   context?: () => ReportContext
   tickets?: TicketRow[]
   focusTicket?: string
@@ -65,12 +65,14 @@ const props = withDefaults(defineProps<{
   postMessage?: (key: string, text: string) => Promise<void>
   /** How often an open conversation is read again, in milliseconds (10 s when not given). */
   threadPollMs?: number
+  /** Lets tickets carry screenshots (TicketForm); `send` then resolves to the new ticket's key. */
+  upload?: TicketUpload
   /** The tab to open on next time; Notifications when not given. */
   startTab?: SupportTab
 }>(), {
   chapter: undefined, newsChapter: undefined, imageUrl: undefined, notificationsLoading: false, notificationsError: undefined,
   notificationsMore: undefined, send: undefined, context: undefined, tickets: undefined, focusTicket: undefined, startTab: undefined,
-  loadThread: undefined, postMessage: undefined, threadPollMs: undefined,
+  loadThread: undefined, postMessage: undefined, threadPollMs: undefined, upload: undefined,
 })
 
 /** The name of the ticket tab, the same in every front and language. */
@@ -148,7 +150,7 @@ const tabs = computed(() => [
       </HelpBook>
       <div v-else-if="tab === 'ticket' && send" class="sp-body padded">
         <TicketForm :labels="labels" :send="send" :context="context" :tickets="tickets" :focus="focusTicket" :phone="phone"
-                    :load-thread="loadThread" :post-message="postMessage" :poll-ms="threadPollMs"
+                    :load-thread="loadThread" :post-message="postMessage" :poll-ms="threadPollMs" :upload="upload"
                     @sent="emit('ticket-sent')" @thread-changed="(key) => emit('thread-changed', key)" />
       </div>
     </div>

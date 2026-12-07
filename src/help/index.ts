@@ -9,6 +9,10 @@
  */
 import { ref, type Ref } from 'vue'
 
+export {
+  formatBytes, putWithProgress, type ShotLabels, type TicketFileRow, type TicketUpload,
+} from './screenshots'
+
 /** One piece of a section. `**text**` marks a label of the screen; it is drawn in bold. */
 export type HelpBlock =
   | { p: string }
@@ -44,6 +48,9 @@ export interface TicketRow {
   /** How many messages its conversation with the team has, and how many of the team's are unread. */
   messages?: number
   unread?: number
+  /** How many screenshots it has, and whether they were removed after it was closed. */
+  files?: number
+  filesRemoved?: boolean
 }
 
 /** One message in the conversation about a ticket, as the front words it. */

@@ -7,12 +7,20 @@
  * The front does the calls: `load` reads the conversation (and is where the front marks it read)
  * and `post` sends a message. While the thread is open it is read again every `pollMs`, unless
  * the page is hidden, so an answer from the team shows up without a reload.
+ *
+ * With `upload` (and its `list`), the ticket's screenshots are shown above the messages, read
+ * when the thread opens and again before their addresses run out; while the ticket takes
+ * messages, more can be added (picked, dropped or pasted) and one can be removed.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { LucideArrowLeft } from '@lucide/vue'
+import TicketShots, { type ShotItem } from './TicketShots.vue'
 import type { TicketMessageRow, TicketRow, TicketThread } from './index'
+import {
+  pastedFiles, prepareShots, refusalLines, shotWords, type ShotLabels, type TicketFileRow, type TicketUpload,
+} from './screenshots'
 
-export interface ThreadLabels {
+export interface ThreadLabels extends ShotLabels {
   back?: string
   conversation?: string
   threadEmpty?: string
@@ -31,8 +39,10 @@ const props = withDefaults(defineProps<{
   post: (key: string, text: string) => Promise<void>
   /** How often the open thread is read again, in milliseconds. */
   pollMs?: number
+  /** Screenshots: shown with `list`, added while the ticket takes messages. */
+  upload?: TicketUpload
   phone?: boolean
-}>(), { pollMs: 10_000, phone: false })
+}>(), { pollMs: 10_000, upload: undefined, phone: false })
 
 const emit = defineEmits<{ back: []; changed: [] }>()
 
@@ -82,11 +92,100 @@ function tick() {
   void refresh()
 }
 
+// ---- screenshots ----------------------------------------------------------------------
+// The addresses the front gives are short-lived: the list is read again before they run out.
+const FILES_EVERY_MS = 8 * 60_000
+const shotWordsNow = computed(() => shotWords(props.labels))
+const files = ref<TicketFileRow[]>([])
+const filesFailed = ref(false)
+/** Pictures being sent now, shown after the kept ones. */
+const sending = ref<(ShotItem & { file: File })[]>([])
+const shotMessages = ref<string[]>([])
+const shotsBusy = ref(false)
+let filesTimer: ReturnType<typeof setInterval> | undefined
+let seq = 0
+
+const showShots = computed(() => Boolean(props.upload?.list))
+const shotItems = computed<ShotItem[]>(() => [
+  ...files.value.map((f) => ({ key: f.key, name: f.name, src: f.url, progress: null })),
+  ...sending.value.map(({ key, name, src, progress, failed }) => ({ key, name, src, progress, failed })),
+])
+const canAddShot = computed(() => Boolean(props.upload) && canWrite.value && !shotsBusy.value
+  && files.value.length < (props.upload?.max ?? 0))
+
+async function loadFiles() {
+  const list = props.upload?.list
+  if (!list) return
+  try {
+    files.value = await list(props.row.key)
+    filesFailed.value = false
+  } catch {
+    filesFailed.value = true
+  }
+}
+
+async function addShots(picked: File[]) {
+  const upload = props.upload
+  if (!upload || !canAddShot.value) return
+  shotsBusy.value = true
+  try {
+    const { ok, refused } = await prepareShots(picked, upload.max - files.value.length, upload)
+    shotMessages.value = refusalLines(refused, props.labels, upload)
+    sending.value = ok.map((file) => ({ key: `u${++seq}`, name: file.name, src: URL.createObjectURL(file), progress: 0, failed: false, file }))
+    let failedAny = false
+    for (const shot of sending.value) {
+      try {
+        await upload.add(props.row.key, shot.file, (fraction) => { shot.progress = fraction })
+      } catch {
+        failedAny = true
+      }
+    }
+    if (failedAny) shotMessages.value = [...shotMessages.value, shotWordsNow.value.shotsFailed]
+    await loadFiles()
+    if (ok.length) emit('changed')
+  } finally {
+    for (const shot of sending.value) if (shot.src) URL.revokeObjectURL(shot.src)
+    sending.value = []
+    shotsBusy.value = false
+  }
+}
+
+async function removeShot(key: string) {
+  const remove = props.upload?.remove
+  if (!remove || shotsBusy.value) return
+  shotsBusy.value = true
+  shotMessages.value = []
+  try {
+    await remove(props.row.key, key)
+    files.value = files.value.filter((f) => f.key !== key)
+    emit('changed')
+  } catch {
+    await loadFiles()
+  } finally {
+    shotsBusy.value = false
+  }
+}
+
+function onPaste(event: ClipboardEvent) {
+  const picked = pastedFiles(event)
+  if (!picked.length || !canAddShot.value) return
+  event.preventDefault()
+  void addShots(picked)
+}
+
 onMounted(() => {
   void refresh(true)
   timer = setInterval(tick, props.pollMs)
+  if (showShots.value) {
+    void loadFiles()
+    filesTimer = setInterval(() => { void loadFiles() }, FILES_EVERY_MS)
+  }
 })
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  clearInterval(filesTimer)
+  for (const shot of sending.value) if (shot.src) URL.revokeObjectURL(shot.src)
+})
 
 const canSend = computed(() => text.value.trim().length > 0 && state.value !== 'sending')
 
@@ -113,7 +212,7 @@ function onKey(event: KeyboardEvent) {
 </script>
 
 <template>
-  <section class="tt" :class="{ phone }" :aria-label="words.conversation">
+  <section class="tt" :class="{ phone }" :aria-label="words.conversation" @paste="onPaste">
     <header class="tt-head">
       <button type="button" class="tt-back" :title="words.back" :aria-label="words.back" @click="emit('back')">
         <LucideArrowLeft :size="16" />
@@ -124,6 +223,14 @@ function onKey(event: KeyboardEvent) {
       </div>
       <span class="tt-chip" :class="row.status">{{ row.statusLabel }}</span>
     </header>
+
+    <template v-if="showShots && upload">
+      <p v-if="row.filesRemoved && !shotItems.length" class="tt-hint">{{ shotWordsNow.screenshotsRemoved }}</p>
+      <TicketShots v-else-if="shotItems.length || canAddShot" :labels="labels" :items="shotItems" :types="upload.types"
+                   :can-add="canAddShot" :can-remove="canWrite && !shotsBusy && Boolean(upload.remove)"
+                   :messages="shotMessages" :phone="phone" @add="addShots" @remove="removeShot" />
+      <p v-if="filesFailed" class="tt-box note" role="alert">{{ shotWordsNow.shotsListFailed }}</p>
+    </template>
 
     <div ref="list" class="tt-list" role="log" aria-live="polite">
       <p v-if="loaded && !messages.length && !failed" class="tt-hint">{{ words.threadEmpty }}</p>
