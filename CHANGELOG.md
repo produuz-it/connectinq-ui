@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.2
+
+- **Tickets**: an opened ticket shows what the person wrote when they sent it, as plain text under
+  its title and above its screenshots, not as a message. The conversation with the team follows
+  under its own *Conversation* heading, as an addition to the ticket. `TicketRow` gains
+  `description`. A long description scrolls in place, so the box to write in stays in view.
+
 ## 0.13.1
 
 - **Screenshots on tickets**: the *Add screenshots* tile is twice as wide as a thumbnail

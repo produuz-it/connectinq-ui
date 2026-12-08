@@ -43,6 +43,8 @@ export interface TicketRow {
   statusLabel: string
   /** When it was sent, already formatted by the front. */
   when: string
+  /** What the person wrote when they sent it: shown as the ticket's text, above the conversation. */
+  description?: string
   /** What the team answered, when the front has it. */
   reply?: string
   /** How many messages its conversation with the team has, and how many of the team's are unread. */
