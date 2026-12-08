@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1
+
+- **Screenshots on tickets**: the *Add screenshots* tile is twice as wide as a thumbnail
+  (152 px, 176 px on a phone), so its words fit in every language.
+
 ## 0.13.0
 
 - **Screenshots on tickets**: `TicketForm` takes an `upload` prop (`TicketUpload`: `add`, `list`,

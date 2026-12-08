@@ -102,6 +102,9 @@ function dragging(event: DragEvent) {
   border: 1px solid var(--cq-n200); background: var(--cq-n50);
 }
 .phone .ts-shot, .phone .ts-add { width: 88px; height: 88px; }
+/* The add tile is twice as wide as a thumbnail, so its words fit in every language. */
+.ts-add { width: 152px; }
+.phone .ts-add { width: 176px; }
 .ts-shot a { display: block; width: 100%; height: 100%; }
 .ts-shot a:focus-visible { outline: 2px solid var(--cq-accent); outline-offset: 1px; }
 .ts-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
