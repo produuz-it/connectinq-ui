@@ -8,9 +8,13 @@
  * and `post` sends a message. While the thread is open it is read again every `pollMs`, unless
  * the page is hidden, so an answer from the team shows up without a reload.
  *
- * With `upload` (and its `list`), the ticket's screenshots are shown above the messages, read
- * when the thread opens and again before their addresses run out; while the ticket takes
- * messages, more can be added (picked, dropped or pasted) and one can be removed.
+ * It shows the ticket itself first, as it was sent: what the person wrote (`row.description`)
+ * as plain text, not as a message, and its screenshots. The conversation follows under its own
+ * heading: it is an addition to the ticket, and many tickets never get one.
+ *
+ * With `upload` (and its `list`), the ticket's screenshots are read when the thread opens and
+ * again before their addresses run out; while the ticket takes messages, more can be added
+ * (picked, dropped or pasted) and one can be removed.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { LucideArrowLeft } from '@lucide/vue'
@@ -224,6 +228,8 @@ function onKey(event: KeyboardEvent) {
       <span class="tt-chip" :class="row.status">{{ row.statusLabel }}</span>
     </header>
 
+    <p v-if="row.description?.trim()" class="tt-report">{{ row.description.trim() }}</p>
+
     <template v-if="showShots && upload">
       <p v-if="row.filesRemoved && !shotItems.length" class="tt-hint">{{ shotWordsNow.screenshotsRemoved }}</p>
       <TicketShots v-else-if="shotItems.length || canAddShot" :labels="labels" :items="shotItems" :types="upload.types"
@@ -232,6 +238,7 @@ function onKey(event: KeyboardEvent) {
       <p v-if="filesFailed" class="tt-box note" role="alert">{{ shotWordsNow.shotsListFailed }}</p>
     </template>
 
+    <h3 class="tt-section">{{ words.conversation }}</h3>
     <div ref="list" class="tt-list" role="log" aria-live="polite">
       <p v-if="loaded && !messages.length && !failed" class="tt-hint">{{ words.threadEmpty }}</p>
       <div v-for="m in messages" :key="m.key" class="tt-msg" :class="{ mine: m.mine }">
@@ -284,6 +291,17 @@ function onKey(event: KeyboardEvent) {
 .tt-msg small { display: block; font-size: 11px; color: var(--cq-n500); }
 .tt-msg small b { color: var(--cq-ink); }
 .tt-msg p { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The ticket as it was sent: plain text, not a message. A long one scrolls in place, so the
+   conversation stays in view. */
+.tt-report {
+  flex: none; margin: 0; max-height: calc(24dvh / var(--cq-viewport-scale, 1)); overflow-y: auto;
+  font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* The conversation, an addition to the ticket under its own heading. */
+.tt-section {
+  margin: 4px 0 0; padding-top: 12px; border-top: 1px solid var(--cq-n100);
+  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cq-n500);
+}
 .tt-box { margin: 0; padding: 9px 12px; border-left: 3px solid var(--cq-accent); background: var(--cq-n50); font-size: 12px; }
 .tt-box.note { border-left-color: var(--cq-accent-hover); background: var(--cq-warn-tint); color: var(--cq-warn-ink); }
 .tt-form { display: flex; flex-direction: column; gap: 8px; }
