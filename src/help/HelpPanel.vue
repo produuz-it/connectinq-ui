@@ -14,7 +14,7 @@ import { LucideMessageSquarePlus, LucideX } from '@lucide/vue'
 import { useIsPhone } from '../display'
 import HelpBook from './HelpBook.vue'
 import TicketForm from './TicketForm.vue'
-import type { HelpBook as Book, ReportContext, ReportDraft, TicketRow } from './index'
+import type { HelpBook as Book, ReportContext, ReportDraft, TicketRow, TicketUpload } from './index'
 
 export interface HelpLabels {
   title: string
@@ -48,12 +48,14 @@ const props = withDefaults(defineProps<{
   /** The address of a picture of the book, from its name. */
   imageUrl?: (name: string) => string
   /** Sends a ticket; without it the panel has no ticket form. */
-  send?: (draft: ReportDraft, context: ReportContext) => Promise<void>
+  send?: (draft: ReportDraft, context: ReportContext) => Promise<string | void>
+  /** Lets a ticket carry screenshots; `send` then resolves to the new ticket's key. */
+  upload?: TicketUpload
   /** What the front adds to a ticket: its name, version, the screen, the language. */
   context?: () => ReportContext
   /** The person's own tickets, shown under the form. */
   tickets?: TicketRow[]
-}>(), { chapter: undefined, newsChapter: undefined, imageUrl: undefined, send: undefined, context: undefined, tickets: undefined })
+}>(), { chapter: undefined, newsChapter: undefined, imageUrl: undefined, send: undefined, context: undefined, tickets: undefined, upload: undefined })
 
 /** The name of the ticket form, the same in every front and language. */
 const NEW_TICKET = 'New ticket'
@@ -118,7 +120,7 @@ const bookView = computed({
       </header>
 
       <div v-if="view === 'report' && send" class="hp-body">
-        <TicketForm start-open :labels="labels" :send="send" :context="context" :tickets="tickets" :phone="phone" @sent="emit('ticket-sent')" />
+        <TicketForm start-open :labels="labels" :send="send" :context="context" :tickets="tickets" :upload="upload" :phone="phone" @sent="emit('ticket-sent')" />
       </div>
       <HelpBook v-else v-model:view="bookView" :book="book" :labels="labels" :image-url="imageUrl" :phone="phone">
         <template v-if="$slots.tutorials" #tutorials><slot name="tutorials" /></template>

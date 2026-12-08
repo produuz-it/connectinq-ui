@@ -12,17 +12,25 @@
  * dot while the team's are unread. `focus` (the ticket a notification was about) opens that
  * conversation at once.
  *
+ * With `upload`, the form has a screenshot field: pictures pasted (anywhere in the form),
+ * dropped or picked are made smaller and shown as thumbnails. The ticket is sent first and its
+ * screenshots after it, so a screenshot that fails never loses the text: `send` then returns the
+ * new ticket's key, the failed ones are marked and can be tried again. A ticket's conversation
+ * shows its screenshots and takes more while it is open.
+ *
  * It is a *ticket* in every front and language, never an *issue*, so it is not taken for an issue
  * of the product itself.
  */
-import { computed, nextTick, ref, watch } from 'vue'
-import { LucideChevronDown, LucideChevronUp, LucideMessageSquare, LucidePlus } from '@lucide/vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { LucideChevronDown, LucideChevronUp, LucideImage, LucideMessageSquare, LucidePlus } from '@lucide/vue'
 import TicketThreadView, { type ThreadLabels } from './TicketThread.vue'
+import TicketShots, { type ShotItem } from './TicketShots.vue'
 import {
   collectContext, type ReportContext, type ReportDraft, type ReportKind, type TicketRow, type TicketThread,
 } from './index'
+import { pastedFiles, prepareShots, refusalLines, shotWords, type ShotLabels, type TicketUpload } from './screenshots'
 
-export interface TicketLabels extends ThreadLabels {
+export interface TicketLabels extends ThreadLabels, ShotLabels {
   reportIntro: string
   issue: string
   suggestion: string
@@ -41,7 +49,8 @@ export interface TicketLabels extends ThreadLabels {
 
 const props = withDefaults(defineProps<{
   labels: TicketLabels
-  send: (draft: ReportDraft, context: ReportContext) => Promise<void>
+  /** Sends the ticket; with `upload`, it resolves to the new ticket's key, for its screenshots. */
+  send: (draft: ReportDraft, context: ReportContext) => Promise<string | void>
   context?: () => ReportContext
   /** The person's own tickets, newest first; without it there is no list. */
   tickets?: TicketRow[]
@@ -53,12 +62,14 @@ const props = withDefaults(defineProps<{
   postMessage?: (key: string, text: string) => Promise<void>
   /** How often an open conversation is read again, in milliseconds. */
   pollMs?: number
+  /** Lets a ticket carry screenshots; without it there is no screenshot field. */
+  upload?: TicketUpload
   phone?: boolean
   /** The form is open from the start. */
   startOpen?: boolean
 }>(), {
   context: undefined, tickets: undefined, focus: undefined, loadThread: undefined, postMessage: undefined,
-  pollMs: undefined, phone: false, startOpen: false,
+  pollMs: undefined, upload: undefined, phone: false, startOpen: false,
 })
 
 /** The name of the action, the same in every front and language. */
@@ -85,7 +96,8 @@ const kind = ref<ReportKind>('issue')
 const title = ref('')
 const description = ref('')
 const details = ref<ReportContext>({})
-const state = ref<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+// `partial`: the ticket is sent, but not every screenshot.
+const state = ref<'idle' | 'sending' | 'sent' | 'failed' | 'partial'>('idle')
 const adding = ref(props.startOpen)
 const titleInput = ref<HTMLInputElement | null>(null)
 
@@ -94,25 +106,107 @@ function refreshContext() {
 }
 refreshContext()
 
-const canSend = computed(() => title.value.trim().length > 0 && state.value !== 'sending')
+// ---- screenshots ----------------------------------------------------------------------
+interface LocalShot extends ShotItem { file: File; done: boolean }
+const shots = ref<LocalShot[]>([])
+const shotMessages = ref<string[]>([])
+const preparing = ref(0)
+/** The ticket once it is sent, so trying the screenshots again does not send it twice. */
+const sentKey = ref<string | null>(null)
+const shotWordsNow = computed(() => shotWords(props.labels))
+let shotSeq = 0
+
+// A screenshot already kept stays on the ticket: only one not sent yet can be taken out here.
+const shotItems = computed<ShotItem[]>(() => shots.value.map(({ key, name, src, progress, failed, done }) => ({ key, name, src, progress, failed, removable: !done })))
+const canAddShot = computed(() => Boolean(props.upload) && state.value !== 'sending' && preparing.value === 0
+  && shots.value.length < (props.upload?.max ?? 0))
+
+async function addShots(files: File[]) {
+  const upload = props.upload
+  if (!upload || !files.length) return
+  preparing.value++
+  try {
+    const { ok, refused } = await prepareShots(files, upload.max - shots.value.length, upload)
+    shotMessages.value = refusalLines(refused, props.labels, upload)
+    for (const file of ok) {
+      shots.value.push({ key: `s${++shotSeq}`, name: file.name, src: URL.createObjectURL(file), file, done: false, failed: false, progress: null })
+    }
+  } finally {
+    preparing.value--
+  }
+}
+
+function removeShot(key: string) {
+  const shot = shots.value.find((s) => s.key === key)
+  if (shot?.src) URL.revokeObjectURL(shot.src)
+  shots.value = shots.value.filter((s) => s.key !== key)
+  shotMessages.value = []
+}
+
+function clearShots() {
+  for (const shot of shots.value) if (shot.src) URL.revokeObjectURL(shot.src)
+  shots.value = []
+  shotMessages.value = []
+}
+onBeforeUnmount(clearShots)
+
+function onPaste(event: ClipboardEvent) {
+  const files = pastedFiles(event)
+  if (!files.length || !canAddShot.value) return
+  event.preventDefault()
+  void addShots(files)
+}
+
+/** Sends the screenshots not sent yet, one after the other; true when every one is kept. */
+async function uploadShots(ticket: string): Promise<boolean> {
+  const upload = props.upload
+  if (!upload) return true
+  for (const shot of shots.value) {
+    if (shot.done) continue
+    shot.failed = false
+    shot.progress = 0
+    try {
+      await upload.add(ticket, shot.file, (fraction) => { shot.progress = fraction })
+      shot.done = true
+    } catch {
+      shot.failed = true
+    } finally {
+      shot.progress = null
+    }
+  }
+  return shots.value.every((s) => s.done)
+}
+
+// ---- sending --------------------------------------------------------------------------
+const canSend = computed(() => title.value.trim().length > 0 && state.value !== 'sending' && preparing.value === 0)
 
 async function submit() {
-  if (!canSend.value) return
-  refreshContext()
+  if (!canSend.value && state.value !== 'partial') return
   state.value = 'sending'
-  try {
-    await props.send({ kind: kind.value, title: title.value.trim(), description: description.value.trim() }, details.value)
-    state.value = 'sent'
+  if (sentKey.value === null) {
+    refreshContext()
+    try {
+      const key = await props.send({ kind: kind.value, title: title.value.trim(), description: description.value.trim() }, details.value)
+      sentKey.value = typeof key === 'string' ? key : ''
+    } catch {
+      state.value = 'failed'
+      return
+    }
     emit('sent')
-  } catch {
-    state.value = 'failed'
   }
+  // A front that gives no key gets no screenshots sent; it should not pass `upload` then.
+  const all = sentKey.value && shots.value.length ? await uploadShots(sentKey.value) : true
+  state.value = all ? 'sent' : 'partial'
+  // The list's screenshot count follows.
+  if (shots.value.some((s) => s.done)) emit('sent')
 }
 
 function another() {
   title.value = ''
   description.value = ''
   state.value = 'idle'
+  sentKey.value = null
+  clearShots()
   refreshContext()
 }
 
@@ -130,14 +224,14 @@ async function toggle() {
 <template>
   <div class="tf" :class="{ phone }">
     <TicketThreadView v-if="threads && openRow && loadThread && postMessage" :key="openRow.key" :labels="labels"
-                      :row="openRow" :load="loadThread" :post="postMessage" :poll-ms="pollMs" :phone="phone"
+                      :row="openRow" :load="loadThread" :post="postMessage" :poll-ms="pollMs" :upload="upload" :phone="phone"
                       @back="openKey = null" @changed="emit('thread-changed', openRow.key)" />
     <template v-else>
     <button type="button" class="tf-new" :class="{ on: adding }" :aria-expanded="adding" @click="toggle">
       <LucidePlus :size="16" /><span>{{ NEW_TICKET }}</span><component :is="adding ? LucideChevronUp : LucideChevronDown" :size="16" />
     </button>
-    <form v-if="adding" class="tf-form" @submit.prevent="submit">
-      <template v-if="state !== 'sent'">
+    <form v-if="adding" class="tf-form" @submit.prevent="submit" @paste="onPaste">
+      <template v-if="state !== 'sent' && state !== 'partial'">
         <p class="tf-hint">{{ labels.reportIntro }}</p>
         <div class="tf-kinds" role="radiogroup">
           <label><input v-model="kind" type="radio" value="issue">{{ labels.issue }}</label>
@@ -151,6 +245,9 @@ async function toggle() {
           <span>{{ labels.reportDescription }}</span>
           <textarea v-model="description" rows="6" maxlength="10000" />
         </label>
+        <TicketShots v-if="upload" :labels="labels" :items="shotItems" :types="upload.types" :can-add="canAddShot"
+                     :can-remove="state !== 'sending'" :messages="shotMessages" :phone="phone"
+                     @add="addShots" @remove="removeShot" />
         <details class="tf-details">
           <summary>{{ labels.reportDetails }}</summary>
           <dl>
@@ -164,6 +261,16 @@ async function toggle() {
           <button type="submit" class="tf-btn primary" :disabled="!canSend">
             <span v-if="state === 'sending'" class="tf-spinner" />{{ state === 'sending' ? labels.sending : labels.send }}
           </button>
+        </div>
+      </template>
+      <template v-else-if="state === 'partial'">
+        <p class="tf-box tip" role="status">{{ labels.sent }}</p>
+        <TicketShots v-if="upload" :labels="labels" :items="shotItems" :types="upload.types" :can-add="false"
+                     :can-remove="true" :phone="phone" @remove="removeShot" />
+        <p class="tf-box note" role="alert">{{ shotWordsNow.shotsFailed }}</p>
+        <div class="tf-foot">
+          <button type="button" class="tf-btn" @click="another">{{ labels.sendAnother }}</button>
+          <button type="submit" class="tf-btn primary">{{ shotWordsNow.retry }}</button>
         </div>
       </template>
       <template v-else>
@@ -182,6 +289,9 @@ async function toggle() {
           <small><span>{{ row.kindLabel }}</span> · <span class="mono">{{ row.when }}</span></small>
           <small v-if="row.reply" class="tf-reply">{{ row.reply }}</small>
         </div>
+        <span v-if="row.files" class="tf-count" :title="shotWordsNow.screenshots">
+          <LucideImage :size="13" />{{ row.files }}
+        </span>
         <span v-if="threads && row.messages" class="tf-count" :class="{ unread: row.unread }"
               :title="labels.conversation ?? 'Conversation'">
           <LucideMessageSquare :size="13" />{{ row.messages }}<i v-if="row.unread" class="tf-dot" />

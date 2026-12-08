@@ -26,6 +26,7 @@ on floating panels.
 | `connectinq-ui/help/SupportPanel.vue` | Its panel: *Notifications*, *Help* and *Tickets* tabs, opened on Notifications. Tickets lists the person's tickets, with *New ticket* at the top opening the form. 760 px wide, the whole window below 1000 px. The front passes the rows, the book and `send`, and reacts to the events. |
 | `connectinq-ui/help/HelpBook.vue`, `TicketForm.vue`, `NotificationList.vue` | The three pieces of the panel, for a front that draws them elsewhere. |
 | `connectinq-ui/help/TicketThread.vue` | The conversation about one ticket with the team, opened from `TicketForm`'s list when the front passes `loadThread` and `postMessage`. |
+| `connectinq-ui/help/TicketShots.vue` | The screenshot field of a ticket (thumbnails, progress, add by pick or drop), shown by `TicketForm` and `TicketThread` when the front passes `upload` (a `TicketUpload` from `connectinq-ui/help`: its `add`, `list` and `remove` calls and its limits). `send` then resolves to the new ticket's key. |
 | `connectinq-ui/ModalDialog.vue` | A modal on the native `<dialog>`: centred, side drawer, bottom sheet or full screen. |
 | `connectinq-ui/PopButton.vue` | A button that opens a floating panel (menus, switchers); a sheet on a phone. |
 | `connectinq-ui/CompanySwitch.vue` | The company the account works in, in the side menu; staff change it from a searchable list. |
