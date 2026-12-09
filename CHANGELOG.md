@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0
+
+- **Switcher**: the supplier portal is no longer a platform entry. `PlatformKey` and `PLATFORM`
+  lose `supplier_portal`, so a front that still names it no longer compiles. Its hosts,
+  suppliers.produuz.it and test-suppliers.produuz.it, now redirect to the Planner.
+
 ## 0.13.2
 
 - **Tickets**: an opened ticket shows what the person wrote when they sent it, as plain text under
