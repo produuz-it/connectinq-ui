@@ -6,11 +6,12 @@
  *     Checks the help folder and stops the build on any problem (see checkHelp in build.mjs).
  *
  *   cq-help convert-book --book en=src/help/en.json [--book nl=src/help/nl.json] [--out help]
- *                        [--news new] [--archive whats-new.md] [--images public/help] [--ext .jpg]
+ *                        [--news new] [--images public/help] [--ext .jpg]
  *                        [--screens] [--first release]
  *     One-off: turns a front's JSON help book into Markdown pages. Every chapter becomes a page
  *     and a topic of its own; the `start` chapter becomes the Start tab. The *What's new* chapter
- *     (`--news`) is not converted into the changelog: its English text goes to `--archive`.
+ *     (`--news`) becomes each language's changelog, with the whole history: a section whose id is a
+ *     date becomes the release `## yyyy-mm-dd {#id}`.
  *     `--screens` writes each chapter's id as the screen it opens from (when chapters were named
  *     after the routes). `--images` is the folder the book's pictures were served from, `--ext` the
  *     extension the book left out of their names. `--first` names a chapter that goes first in
@@ -19,6 +20,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { BASE_LOCALE, checkHelp } from './build.mjs'
+
+/** A release id: `2027-01-01`, or `2027-01-01.2` for a second release that day. */
+const DATE = /^\d{4}-\d{2}-\d{2}(?:\.\d+)?$/
 
 const [command, ...rest] = process.argv.slice(2)
 
@@ -81,11 +85,11 @@ function convertBook(opts) {
   if (opts.first) topics.sort((a, b) => Number(b.id === opts.first) - Number(a.id === opts.first))
   fs.writeFileSync(path.join(out, 'topics.json'), `${JSON.stringify(topics, null, 2)}\n`)
 
-  const newsChapter = english.chapters.find((c) => c.id === news)
-  if (newsChapter && opts.archive) {
-    fs.mkdirSync(path.dirname(path.resolve(opts.archive)), { recursive: true })
-    const text = `# ${newsChapter.title}\n\n${newsChapter.sections.map((s) => section(s, new Set(), ext)).join('\n\n')}\n`
-    fs.writeFileSync(path.resolve(opts.archive), text)
+  for (const [locale, book] of Object.entries(books)) {
+    const newsChapter = book.chapters.find((c) => c.id === news)
+    if (!newsChapter) continue
+    const releases = newsChapter.sections.map((s) => section(DATE.test(s.id) ? { ...s, title: s.id.slice(0, 10) } : s, images, ext))
+    fs.writeFileSync(path.join(out, locale, 'changelog.md'), `# ${newsChapter.title}\n\n${releases.join('\n\n')}\n`)
   }
 
   if (images.size) {

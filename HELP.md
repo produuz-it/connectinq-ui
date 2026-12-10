@@ -123,7 +123,7 @@ See [Update designs](docs:update-designs).
 | `connectinq-ui/help/core` | No look: `parseDocs`, `formatDocs`, `resolveLink`, `searchHelp`, and `useHelpDocs`, which keeps the open page in step with `?docs=`. |
 | `connectinq-ui/help/SupportPanel.vue` | The panel of the fronts on connectinq-ui. It takes `docs` (from `useHelpDocs`). |
 | `cq-help check` | In the front's `build` script, before the build. It stops on a missing page or picture, a broken `docs:` link, a section without an id, sections that differ between languages, releases out of order, *Fixed* not last, HTML, or a file that is not Markdown or a picture. |
-| `cq-help convert-book` | One-off: turns a JSON help book into `help/`. |
+| `cq-help convert-book` | One-off: turns a JSON help book into `help/`, its *What's new* into the changelog with its whole history. |
 
 In a front:
 
