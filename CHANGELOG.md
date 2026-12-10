@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2
+
+- **Pages by reader**: `useHelpDocs({ visible })` hides the pages a reader may not see (by role,
+  for example) from the topics, the search and the screen pages; their address opens Start.
+
 ## 0.15.1
 
 - **A release dated in the future waits for its date**: the changelog, the dot on its tab and the

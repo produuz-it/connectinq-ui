@@ -238,6 +238,12 @@ export interface HelpDocsOptions {
    * otherwise (a section of its menu, for example).
    */
   screen?: (route: RouteLocationNormalizedLoaded) => string | undefined
+  /**
+   * The pages this reader may see (by role, for example). A hidden page leaves the topics, the
+   * search and the screen pages, and its address opens the Start tab. Read inside computed
+   * values, so it may depend on reactive state. Start and the changelog are always shown.
+   */
+  visible?: (page: string) => boolean
 }
 
 export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
@@ -252,7 +258,8 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
     return Array.isArray(value) ? (value[0] ?? '') : (value ?? '')
   })
 
-  const topicOf = (page: string) => manifest.topics.find((t) => t.pages.includes(page))?.id ?? null
+  const shown = (page: string) => page === 'start' || page === 'changelog' || !options.visible || options.visible(page)
+  const topicOf = (page: string) => (shown(page) ? manifest.topics.find((t) => t.pages.includes(page))?.id ?? null : null)
 
   const screenPage = (routeName?: string) => {
     const name = routeName ?? (options.screen ? options.screen(route.value) : typeof route.value.name === 'string' ? route.value.name : '')
@@ -367,11 +374,14 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
     return true
   }
 
-  const topics = computed<HelpTopic[]>(() => manifest.topics.map((t) => ({
-    id: t.id,
-    title: titleOf(t.pages[0] ?? t.id),
-    pages: t.pages.map((p) => ({ id: p, title: titleOf(p) })),
-  })))
+  const topics = computed<HelpTopic[]>(() => manifest.topics
+    .map((t) => ({ id: t.id, pages: t.pages.filter(shown) }))
+    .filter((t) => t.pages.length)
+    .map((t) => ({
+      id: t.id,
+      title: titleOf(t.pages[0]!),
+      pages: t.pages.map((p) => ({ id: p, title: titleOf(p) })),
+    })))
 
   function titleOf(page: string) {
     const titles = manifest.pages[page]?.titles
@@ -385,7 +395,7 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
       indexLocale = locale.value
       index = source.loadSearch(locale.value)
     }
-    return searchHelp(await index, text)
+    return searchHelp((await index).filter((e) => shown(e.page)), text)
   }
 
   return {

@@ -205,10 +205,10 @@ describe('useHelpDocs', () => {
     loadChangelog: async (locale) => ({ id: 'changelog', locale, title: 'Changelog', fallback: false, intro: '', sections: [] }),
     loadSearch: async () => [],
   }
-  async function setup(path = '/') {
+  async function setup(path = '/', visible?: (page: string) => boolean) {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', name: 'home', component: {} }, { path: '/matrix', name: 'matrix', component: {} }] })
     await router.push(path)
-    const docs = useHelpDocs({ router, source, locale: ref('en') })
+    const docs = useHelpDocs({ router, source, locale: ref('en'), ...(visible ? { visible } : {}) })
     return { router, docs }
   }
 
@@ -243,6 +243,26 @@ describe('useHelpDocs', () => {
     expect(docs.view.value).toEqual({ kind: 'start', missing: 'nothing-here' })
     await router.replace({ query: { docs: 'setups' } })
     expect(docs.view.value).toEqual({ kind: 'moved', page: 'setups', app: 'manager' })
+  })
+
+  it('hides the pages a reader may not see, and follows a change of who reads', async () => {
+    const manager = ref(false)
+    const searchable: HelpSource = {
+      ...source,
+      loadSearch: async () => [
+        { page: 'quantities', section: '', pageTitle: 'Quantities', title: 'Quantities', text: 'counts' },
+        { page: 'files', section: '', pageTitle: 'Files', title: 'Files', text: 'counts' },
+      ],
+    }
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', name: 'home', component: {} }] })
+    await router.push('/?docs=files')
+    const docs = useHelpDocs({ router, source: searchable, locale: ref('en'), visible: (page) => manager.value || page !== 'files' })
+    expect(docs.topics.value[0]?.pages.map((p) => p.id)).toEqual(['quantities'])
+    expect(docs.view.value).toEqual({ kind: 'start', missing: 'files' })
+    expect((await docs.search('counts')).map((r) => r.page)).toEqual(['quantities'])
+    manager.value = true
+    expect(docs.topics.value[0]?.pages.map((p) => p.id)).toEqual(['quantities', 'files'])
+    expect(docs.view.value).toEqual({ kind: 'page', topic: 'quantities', page: 'files' })
   })
 
   it('loads what it shows', async () => {
