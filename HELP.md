@@ -85,6 +85,10 @@ See [Update designs](docs:update-designs).
 - A release is `## yyyy-mm-dd {#yyyy-mm-dd}`, with an optional name after the date. The panel
   writes the date in the reader's language.
 - `## SOON {#soon}` sits at the top until the release. Only a test build shows it.
+- A release dated after today is not shown, in any build, test included: it appears on its own date.
+  Write it when it is ready and it goes out with its date.
+- The changelog keeps the front's whole history: when a front moves its help here, its old
+  releases come with it.
 - One bullet per topic, with an emoji. *Fixed* is always the last bullet.
 - The dot on the Changelog tab follows the newest dated release. Nothing is bumped by hand.
 

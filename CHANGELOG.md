@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1
+
+- **A release dated in the future waits for its date**: the changelog, the dot on its tab and the
+  search leave out a release dated after the reader's today, in every build, test included.
+
 ## 0.15.0
 
 - **Help in the front's repository, in Markdown**: a front writes its help as Markdown under

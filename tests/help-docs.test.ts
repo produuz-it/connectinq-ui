@@ -7,7 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 // @ts-expect-error plain JavaScript, run by Node in a front's build
 import { checkHelp, readHelp } from '../src/help/build.mjs'
 // @ts-expect-error plain JavaScript, run by Node in a front's build
-import { buildModel } from '../src/help/vite.mjs'
+import { buildModel, manifestModule } from '../src/help/vite.mjs'
 import {
   findAlias, formatDocs, lastWord, parseDocs, releaseDate, resolveLink, searchHelp, useHelpDocs,
   type HelpManifest, type HelpSource,
@@ -144,6 +144,19 @@ describe('the build', () => {
     expect(live.changelogs.en.sections[0].name).toBe('2027 new year release!')
     const test = buildModel([readHelp(dir)], { soon: true })
     expect(test.changelogs.en.sections.map((s: { id: string }) => s.id)).toEqual(['soon', '2027-01-01'])
+  })
+
+  it('shows a release only from its date, in every build', () => {
+    const model = buildModel([readHelp(dir)], { soon: true })
+    model.manifest.changelog = [
+      { id: '2999-01-01', date: '2999-01-01', name: 'Later' },
+      { id: '2000-01-01', date: '2000-01-01', name: 'Long ago' },
+    ]
+    // The module as the browser runs it, without its exports: the loaders are never called here.
+    const code = (manifestModule(model) as string).replace(/^export /gm, '')
+    const generated = { manifest: new Function(`${code}\nreturn manifest`)() }
+    expect(generated.manifest.changelog.map((r: { id: string }) => r.id)).toEqual(['2000-01-01'])
+    expect(generated.manifest.latest).toBe('2000-01-01')
   })
 
   it('lets a front own page win over an included one, and points other links home', () => {
