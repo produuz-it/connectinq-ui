@@ -200,20 +200,32 @@ function searchEntries(page, parts) {
   return entries
 }
 
-/** The manifest and the loaders of every chunk. */
-function manifestModule(model) {
+/**
+ * The manifest and the loaders of every chunk.
+ *
+ * A release dated after the reader's today is not shown, in any build: it appears on its own date,
+ * so a release can be written and merged before it is due. The filter runs in the browser, on the
+ * manifest (the dot follows the newest release already out), the changelog and the search.
+ */
+export function manifestModule(model) {
   const pageKeys = Object.keys(model.pages)
   const changelogKeys = Object.keys(model.changelogs)
   const searchKeys = Object.keys(model.search)
   return [
+    `const now = new Date()`,
+    `const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')`,
+    `const due = (date) => !date || date <= today`,
+    `const dueId = (id) => !/^\\d{4}-\\d{2}-\\d{2}/.test(id) || due(id.slice(0, 10))`,
     `export const manifest = ${JSON.stringify(model.manifest)}`,
+    `manifest.changelog = manifest.changelog.filter((r) => due(r.date))`,
+    `manifest.latest = manifest.changelog.find((r) => r.date)?.id ?? null`,
     `const pages = {${pageKeys.map((k) => `${JSON.stringify(k)}: () => import(${JSON.stringify(`${PUBLIC_ID}/page/${k}`)})`).join(',')}}`,
     `const changelogs = {${changelogKeys.map((k) => `${JSON.stringify(k)}: () => import(${JSON.stringify(`${PUBLIC_ID}/changelog/${k}`)})`).join(',')}}`,
     `const search = {${searchKeys.map((k) => `${JSON.stringify(k)}: () => import(${JSON.stringify(`${PUBLIC_ID}/search/${k}`)})`).join(',')}}`,
     `const pick = (table, key, locale) => table[locale + '/' + key] ? [table[locale + '/' + key], false] : table[${JSON.stringify(BASE_LOCALE)} + '/' + key] ? [table[${JSON.stringify(BASE_LOCALE)} + '/' + key], locale !== ${JSON.stringify(BASE_LOCALE)}] : [null, false]`,
     `export async function loadPage(id, locale) { const [load, fallback] = pick(pages, id, locale); if (!load) return null; const m = await load(); return { ...m.default, fallback } }`,
-    `export async function loadChangelog(locale) { const load = changelogs[locale] ?? changelogs[${JSON.stringify(BASE_LOCALE)}]; if (!load) return null; const m = await load(); return { ...m.default, fallback: !changelogs[locale] && locale !== ${JSON.stringify(BASE_LOCALE)} } }`,
-    `export async function loadSearch(locale) { const load = search[locale] ?? search[${JSON.stringify(BASE_LOCALE)}]; return load ? (await load()).default : [] }`,
+    `export async function loadChangelog(locale) { const load = changelogs[locale] ?? changelogs[${JSON.stringify(BASE_LOCALE)}]; if (!load) return null; const m = await load(); return { ...m.default, sections: m.default.sections.filter((s) => due(s.date)), fallback: !changelogs[locale] && locale !== ${JSON.stringify(BASE_LOCALE)} } }`,
+    `export async function loadSearch(locale) { const load = search[locale] ?? search[${JSON.stringify(BASE_LOCALE)}]; return load ? (await load()).default.filter((e) => e.page !== 'changelog' || dueId(e.section)) : [] }`,
   ].join('\n')
 }
 
