@@ -1,0 +1,30 @@
+# Type check and tests on every pull request, and on every push to test and main: the release train releases
+# this repo only when CI on the head of test is green. Nothing is built or deployed here; the fronts build it.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [test, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
