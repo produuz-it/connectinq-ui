@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.15.0
+
+- **Help in the front's repository, in Markdown**: a front writes its help as Markdown under
+  `help/` (see `HELP.md`), and the panel shows it as tabs: **Start** (the introduction, a search over
+  every page and the index), one tab per topic, the tutorials, and **Changelog** last.
+- **`?docs=` in the address**: `?docs=<page>`, `?docs=<page>/<section>` and
+  `?docs=changelog/<date>` open the help there from any screen. Opening the help adds `?docs` to
+  the address, so the browser's Back closes it. Each section has **Copy link**, **Back** returns
+  from a followed link, and **Widen** gives the help the whole window.
+- New: `connectinq-ui/help/vite` (the Vite plugin, `virtual:cq-help`), `connectinq-ui/help/core`
+  (`useHelpDocs`, `parseDocs`, `formatDocs`, `resolveLink`, `searchHelp`, no look),
+  `connectinq-ui/help/client` (the types of `virtual:cq-help`), `HelpDocs.vue` and its pieces, and
+  the `cq-help` command (`check`, `convert-book`). `markdown-it` is a dependency.
+- `help/include.json` takes whole topics from another front's repository at build time. A page
+  of the front's own replaces an included page with the same id, and a topic with the same id is
+  one tab, the front's own pages first.
+- `SupportPanel` takes `docs`, `docsLabels`, `locale`, `news` and `appName`. `book` is now optional
+  and stays for one minor version, for the fronts that have not moved yet.
+
 ## 0.14.0
 
 - **Switcher**: the supplier portal is no longer a platform entry. `PlatformKey` and `PLATFORM`

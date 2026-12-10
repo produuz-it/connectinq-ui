@@ -6,8 +6,13 @@
  *
  * - It always opens on Notifications, unless the front asks for another tab when it opens it
  *   (`startTab`, such as the ticket a notification was about).
- * - Help is the front's book (HelpBook), opened on the chapter of the screen the person is on,
- *   with the front's tutorials when it fills the `tutorials` slot.
+ * - Help is the front's help (HelpDocs, from `docs`, built by useHelpDocs): Start, one tab per
+ *   topic and Changelog, kept in the address as `?docs=`. Opening Help adds `?docs` to the
+ *   address (so the browser's Back closes it), an address with `?docs` opens the panel on Help,
+ *   and closing the panel or leaving the tab takes it away. **Back** returns from a followed link
+ *   and **Widen** gives the help the whole window, remembered in this browser. A front that has
+ *   not moved to `docs` yet passes `book` (HelpBook, the old chapters) instead.
+ * - The front's tutorials, when it fills the `tutorials` slot, are a tab of the help.
  * - Tickets is the person's own tickets, with *New ticket* at the top, which opens the form
  *   (TicketForm). Both read the same in every front and language (`TICKETS`): a *ticket*, never
  *   an *issue*, so it is not taken for an issue of the product itself. With `loadThread` and
@@ -19,9 +24,12 @@
  * no call of its own. A native <dialog> opened with `showModal()`; a click on the backdrop closes it.
  */
 import { computed, onMounted, ref, watch } from 'vue'
-import { LucideX } from '@lucide/vue'
+import { LucideArrowLeft, LucideMaximize2, LucideMinimize2, LucideX } from '@lucide/vue'
 import { useIsPhone } from '../display'
 import HelpBook from './HelpBook.vue'
+import HelpDocsView from './HelpDocs.vue'
+import { docsLabels, type HelpDocsLabels } from './labels'
+import type { HelpDocs } from './core'
 import NotificationList from './NotificationList.vue'
 import TicketForm, { type TicketLabels } from './TicketForm.vue'
 import type { HelpBook as Book, NotificationRow, ReportContext, ReportDraft, TicketRow, TicketThread, TicketUpload } from './index'
@@ -45,7 +53,18 @@ export interface SupportLabels extends TicketLabels {
 
 const props = withDefaults(defineProps<{
   labels: SupportLabels
-  book: Book
+  /** The front's help (useHelpDocs). */
+  docs?: HelpDocs
+  /** The help's words; English for any left out. */
+  docsLabels?: Partial<HelpDocsLabels>
+  /** The reader's language, for the dates of the changelog. */
+  locale?: string
+  /** The changelog has a release the person has not opened. */
+  news?: boolean
+  /** An application's name, for links to another front's help. */
+  appName?: (key: string) => string
+  /** The old help book, for a front that has not moved to `docs`. */
+  book?: Book
   /** The chapter of the screen the person is on. */
   chapter?: string
   /** The chapter of what is new: opening it emits `news-seen`. */
@@ -70,6 +89,7 @@ const props = withDefaults(defineProps<{
   /** The tab to open on next time; Notifications when not given. */
   startTab?: SupportTab
 }>(), {
+  docs: undefined, docsLabels: undefined, locale: 'en', news: false, appName: undefined, book: undefined,
   chapter: undefined, newsChapter: undefined, imageUrl: undefined, notificationsLoading: false, notificationsError: undefined,
   notificationsMore: undefined, send: undefined, context: undefined, tickets: undefined, focusTicket: undefined, startTab: undefined,
   loadThread: undefined, postMessage: undefined, threadPollMs: undefined, upload: undefined,
@@ -105,16 +125,43 @@ function onBackdrop(event: MouseEvent) {
   if (event.target === dialog.value) open.value = false
 }
 
-watch(open, (isOpen) => {
-  if (!isOpen) return
-  tab.value = props.startTab && (props.startTab !== 'ticket' || props.send) ? props.startTab : 'notifications'
-  const chapters = props.book.chapters
+watch(open, (isOpen, wasOpen) => {
+  if (!isOpen) {
+    if (wasOpen && props.docs?.active.value) void props.docs.close()
+    return
+  }
+  tab.value = props.docs?.active.value ? 'help'
+    : props.startTab && (props.startTab !== 'ticket' || props.send) ? props.startTab : 'notifications'
+  const chapters = props.book?.chapters ?? []
   chapterView.value = props.chapter && chapters.some((c) => c.id === props.chapter) ? props.chapter : (chapters[0]?.id ?? '')
   emit('opened')
 }, { immediate: true })
 
+// The help lives in the address: `?docs` opens the panel on Help, the browser's Back closes it.
+watch(() => props.docs?.active.value ?? false, (active, was) => {
+  if (active && !open.value) open.value = true
+  if (active && tab.value !== 'help') tab.value = 'help'
+  if (!active && was && open.value && tab.value === 'help') open.value = false
+}, { immediate: true })
+watch(tab, (now, before) => {
+  if (!open.value || !props.docs) return
+  if (now === 'help' && !props.docs.active.value) void props.docs.open()
+  if (before === 'help' && now !== 'help' && props.docs.active.value) void props.docs.close()
+})
+
+const helpLabels = computed(() => docsLabels({ tutorials: props.labels.tutorials, close: props.labels.close, contents: props.labels.contents, ...props.docsLabels }))
+
+const WIDE_KEY = 'cq.help.wide'
+const wide = ref(false)
+try { wide.value = localStorage.getItem(WIDE_KEY) === '1' } catch { wide.value = false }
+function toggleWide() {
+  wide.value = !wide.value
+  try { localStorage.setItem(WIDE_KEY, wide.value ? '1' : '0') } catch { /* forgotten next time */ }
+}
+const onHelp = computed(() => tab.value === 'help' && Boolean(props.docs))
+
 watch([tab, chapterView], ([t, c]) => {
-  if (open.value && t === 'help' && props.newsChapter && c === props.newsChapter) emit('news-seen')
+  if (open.value && t === 'help' && !props.docs && props.newsChapter && c === props.newsChapter) emit('news-seen')
 })
 
 const tabs = computed(() => [
@@ -125,10 +172,19 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <dialog ref="dialog" class="cq-support" :class="{ phone }" :aria-label="labels.title" @close="open = false" @click="onBackdrop">
+  <dialog ref="dialog" class="cq-support" :class="{ phone, wide: wide && onHelp }" :aria-label="labels.title" @close="open = false" @click="onBackdrop">
     <div v-if="open" class="sp">
       <header class="sp-head">
+        <button v-if="onHelp && docs?.canBack.value" type="button" class="sp-icon" :title="helpLabels.back" :aria-label="helpLabels.back"
+                @click="docs?.back()">
+          <LucideArrowLeft :size="18" />
+        </button>
         <h2 class="sp-title">{{ labels.title }}</h2>
+        <button v-if="onHelp && !phone" type="button" class="sp-icon" :title="wide ? helpLabels.narrow : helpLabels.widen"
+                :aria-label="wide ? helpLabels.narrow : helpLabels.widen" :aria-pressed="wide" @click="toggleWide">
+          <LucideMinimize2 v-if="wide" :size="16" />
+          <LucideMaximize2 v-else :size="16" />
+        </button>
         <button type="button" class="sp-icon" :title="labels.close" :aria-label="labels.close" @click="open = false">
           <LucideX :size="18" />
         </button>
@@ -145,7 +201,11 @@ const tabs = computed(() => [
                           :more="notificationsMore" :phone="phone"
                           @open="(key) => emit('notification-open', key)" @read-all="emit('read-all')" />
       </div>
-      <HelpBook v-else-if="tab === 'help'" v-model:view="chapterView" :book="book" :labels="labels" :image-url="imageUrl" :phone="phone">
+      <HelpDocsView v-else-if="tab === 'help' && docs" :docs="docs" :labels="helpLabels" :locale="locale" :news="news"
+                    :app-name="appName" :phone="phone" @news-seen="emit('news-seen')">
+        <template v-if="$slots.tutorials" #tutorials><slot name="tutorials" /></template>
+      </HelpDocsView>
+      <HelpBook v-else-if="tab === 'help' && book" v-model:view="chapterView" :book="book" :labels="labels" :image-url="imageUrl" :phone="phone">
         <template v-if="$slots.tutorials" #tutorials><slot name="tutorials" /></template>
       </HelpBook>
       <div v-else-if="tab === 'ticket' && send" class="sp-body padded">
@@ -166,6 +226,7 @@ const tabs = computed(() => [
 }
 .cq-support.phone { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; }
 /* A narrow window gives the panel all of it: a tablet upright, a split screen. */
+.cq-support.wide { width: calc(100vw / var(--cq-viewport-scale, 1)); }
 @media (max-width: 999px) { .cq-support { width: calc(100vw / var(--cq-viewport-scale, 1)); border-left: 0; box-shadow: none; } }
 .cq-support::backdrop { background: var(--cq-scrim); }
 .sp { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
