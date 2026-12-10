@@ -141,6 +141,14 @@ import { useHelpDocs } from 'connectinq-ui/help/core'
 const docs = useHelpDocs({ router, source: helpSource, locale, appUrl })
 ```
 
+A front whose readers do not all use every screen passes `visible`: the pages it does not return
+leave the topics, the search and the screen pages, and their address opens Start. It is read
+inside computed values, so it may follow the signed-in role:
+
+```js
+useHelpDocs({ router, source: helpSource, locale, visible: (page) => isManager.value || VIEWER_PAGES.has(page) })
+```
+
 ```json
 "build": "cq-help check && vue-tsc --noEmit && vite build"
 ```
