@@ -11,7 +11,7 @@ help/
   topics.json        the order of the topics and their pages (no words, no language)
   include.json       optional: topics taken from another front's repository
   en/
-    start.md         the Start tab's introduction
+    start.md         the Start tab: its title, a line about the front, and its sections
     changelog.md     the front's changelog
     <page>.md        one file per page
   nl/                optional: a page here replaces the English one in Dutch
@@ -29,8 +29,29 @@ help/
 
 A topic's id is its first page's id, and its title is that page's title.
 
-The panel shows **Start** first (the introduction, a search over every page, and the index), one
-tab per topic, and **Changelog** last. `?docs=<page>`, `?docs=<page>/<section>` and
+The panel shows **Start** first, one tab per topic, and **Changelog** last. Start is the front page
+of the help: `start.md`'s title and first paragraph, the search and *What's new*; then a card per
+topic (its icon, the `summary:` of its first page, its page count); then the `{#paths}` section of
+`start.md`, one card per `###` group; then the other sections of `start.md`, and the index. A
+topic with more than one page shows its pages as a row of tabs above the title (a select on a
+phone).
+
+```markdown
+# produuz.it Manager
+
+One line about what the front is for.
+
+## Start where you work {#paths}
+
+### Starting a project
+
+From the IFC files to the units to build.
+
+- [Projects](docs:project-list)
+- [Production counts](docs:quantities)
+```
+
+ `?docs=<page>`, `?docs=<page>/<section>` and
 `?docs=changelog/<date>` in the address open it on that page, section or release, from any screen.
 
 ## A page
@@ -39,6 +60,7 @@ tab per topic, and **Changelog** last. `?docs=<page>`, `?docs=<page>/<section>` 
 ---
 screens: [quantities]              # route names: the help opens on this page from those screens
 aliases: [guide/quantities]        # old addresses of the page: earlier ids, old site paths
+summary: How many of each design go in each batch.   # a topic's first page: its card on Start
 ---
 
 # Quantities
@@ -148,6 +170,13 @@ inside computed values, so it may follow the signed-in role:
 
 ```js
 useHelpDocs({ router, source: helpSource, locale, visible: (page) => isManager.value || VIEWER_PAGES.has(page) })
+```
+
+Each topic's card on Start takes an icon from `icons`, by topic id: a component (a Lucide icon, or a
+glyph that takes `size`) or an icon font class such as `mdi-counter`. A topic with none has no icon.
+
+```ts
+useHelpDocs({ router, source: helpSource, locale, icons: { quantities: LucideTable, project: LucideFolderOpen } })
 ```
 
 ```json

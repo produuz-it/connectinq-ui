@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15.6
+
+- **Help**: Start has no coloured band: the name, the line, the search and *What's new* sit on the
+  panel's own background, and the strip about the newest release is gone. A topic's pages are a
+  row of tabs above the title instead of a column on the left, so the text keeps the whole width
+  (a select on a phone, as before). `--cq-help-hero` is gone.
+
+## 0.15.5
+
+- **Help Start**: laid out as a front page: a band with the front's name, its line, the search and
+  *What's new*; a card per topic with its icon (`icons` of `useHelpDocs`), the `summary:` of its
+  first page and its page count; the `{#paths}` section of `start.md` as cards; and a strip about
+  the newest release. On a phone the cards are rows. New labels: `topics`, `pageCount`, `onePage`,
+  `whatsNew`, `latestRelease`, `openChangelog`.
+
 ## 0.15.4
 
 - **Changelog**: the `SOON` section is headed *Ready for the next release*. `HELP.md` says the release to

@@ -1,13 +1,19 @@
 <script setup lang="ts">
 /**
- * The Start tab: a search over every page, the front's introduction (`start.md`), and the index
- * of every topic with its pages and their sections. When `?docs=` named a page that does not
- * exist, it says so and starts the search with the last word of that address.
+ * The Start tab, the front page of the help:
+ * - the front's name and its introduction (`start.md`'s title and intro), the search, and
+ *   *What's new*, which opens the changelog, on the panel's own background;
+ * - while searching, the results and nothing else;
+ * - otherwise a card per topic (its icon, title, the `summary:` of its first page and its page
+ *   count), the `{#paths}` section of `start.md` as one card per `###` group, the rest of
+ *   `start.md`, and the index of every page, folded.
+ * When `?docs=` named a page that does not exist, it says so and starts the search with the last
+ * word of that address.
  */
 import { computed, ref, watch } from 'vue'
-import { LucideSearch } from '@lucide/vue'
+import { LucideArrowRight, LucideNewspaper, LucideSearch } from '@lucide/vue'
 import HelpArticle from './HelpArticle.vue'
-import { lastWord, type HelpContent, type HelpDocs, type HelpSearchResult } from './core'
+import { lastWord, releaseDate, type HelpContent, type HelpDocs, type HelpSearchResult } from './core'
 import type { HelpDocsLabels } from './labels'
 
 const props = withDefaults(defineProps<{
@@ -31,25 +37,53 @@ watch([query, () => props.locale], async ([text]) => {
   if (mine === ticket) results.value = found
 }, { immediate: true })
 
-const index = computed(() => props.docs.topics.value.map((topic) => ({
+const topics = computed(() => props.docs.topics.value)
+
+const index = computed(() => topics.value.map((topic) => ({
   ...topic,
   pages: topic.pages.map((page) => ({ ...page, sections: props.docs.manifest.pages[page.id]?.sections[props.locale] ?? props.docs.manifest.pages[page.id]?.sections.en ?? [] })),
 })))
+
+/** `{#paths}` of start.md: one card per `###` group (a heading, a line, a list of links). */
+const paths = computed(() => {
+  const section = props.content?.sections.find((s) => s.id === 'paths')
+  if (!section) return null
+  const groups = section.html.split(/(?=<h3[\s>])/).map((html) => html.trim()).filter((html) => html.startsWith('<h3'))
+  return groups.length ? { title: section.title, groups } : null
+})
+const others = computed(() => props.content?.sections.filter((s) => s.id !== 'paths') ?? [])
+
+const latest = computed(() => {
+  const release = props.docs.manifest.changelog.find((r) => r.id === props.docs.manifest.latest)
+  return release?.date ? releaseDate(release.date, props.locale) : ''
+})
+
+const count = (n: number) => (n === 1 ? props.labels.onePage : props.labels.pageCount.replace('{n}', String(n)))
+const iconName = (icon: unknown) => (typeof icon === 'string' ? icon : '')
 
 const go = (page: string, section?: string) => props.docs.go(section ? { kind: 'page', page, section } : page === 'changelog' ? { kind: 'changelog' } : { kind: 'page', page })
 const openResult = (r: HelpSearchResult) => (r.page === 'changelog'
   ? props.docs.go({ kind: 'changelog', ...(r.section ? { release: r.section } : {}) })
   : r.page === 'start' ? undefined : go(r.page, r.section || undefined))
+const openChangelog = () => props.docs.go({ kind: 'changelog' })
 </script>
 
 <template>
   <div class="hs" :class="{ phone }">
-    <p v-if="missing" class="hs-missing">{{ labels.missing }}</p>
+    <header class="hs-head">
+      <h2 class="hs-name">{{ content?.title }}</h2>
+      <!-- The intro is the front's own Markdown, rendered at build time with no raw HTML. -->
+      <div v-if="content?.intro" class="hs-tagline" @click="docs.click" v-html="content.intro" />
+      <label class="hs-search">
+        <LucideSearch :size="18" aria-hidden="true" />
+        <input v-model="query" type="search" :placeholder="labels.search" :aria-label="labels.search" enterkeyhint="search">
+      </label>
+      <button type="button" class="hs-news" @click="openChangelog">
+        <LucideNewspaper :size="16" aria-hidden="true" />{{ labels.whatsNew }}<span v-if="latest" class="hs-news-date">{{ latest }}</span>
+      </button>
+    </header>
 
-    <label class="hs-search">
-      <LucideSearch :size="16" aria-hidden="true" />
-      <input v-model="query" type="search" :placeholder="labels.search" :aria-label="labels.search" enterkeyhint="search">
-    </label>
+    <p v-if="missing" class="hs-missing">{{ labels.missing }}</p>
 
     <section v-if="results" class="hs-block" aria-live="polite">
       <h3 class="hs-title">{{ labels.results }}</h3>
@@ -65,37 +99,76 @@ const openResult = (r: HelpSearchResult) => (r.page === 'changelog'
       </ul>
     </section>
 
-    <HelpArticle v-if="content" :intro="content.intro" :sections="content.sections" :labels="labels" :follow="docs.click" :phone="phone" />
-
-    <section class="hs-block">
-      <h3 class="hs-title">{{ labels.index }}</h3>
-      <div class="hs-index">
-        <div v-for="topic in index" :key="topic.id" class="hs-topic">
-          <button type="button" class="hs-topic-name" @click="go(topic.pages[0]?.id ?? topic.id)">{{ topic.title }}</button>
-          <ul>
-            <li v-for="page in topic.pages" :key="page.id">
-              <button v-if="topic.pages.length > 1" type="button" class="hs-page" @click="go(page.id)">{{ page.title }}</button>
-              <ul v-if="page.sections.length" class="hs-sections">
-                <li v-for="s in page.sections" :key="s.id">
-                  <button type="button" class="hs-section" @click="go(page.id, s.id)">{{ s.title }}</button>
-                </li>
-              </ul>
-            </li>
-          </ul>
+    <template v-else>
+      <section class="hs-block">
+        <h3 class="hs-title">{{ labels.topics }}</h3>
+        <div class="hs-cards">
+          <button v-for="topic in topics" :key="topic.id" type="button" class="hs-card" @click="go(topic.pages[0]?.id ?? topic.id)">
+            <span v-if="topic.icon" class="hs-icon" aria-hidden="true">
+              <component :is="topic.icon" v-if="typeof topic.icon !== 'string'" :size="20" />
+              <i v-else :class="iconName(topic.icon)" />
+            </span>
+            <span class="hs-card-title">{{ topic.title }}</span>
+            <span v-if="topic.summary" class="hs-card-text">{{ topic.summary }}</span>
+            <span class="hs-card-foot">{{ count(topic.pages.length) }}<LucideArrowRight :size="14" aria-hidden="true" /></span>
+          </button>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section v-if="paths" class="hs-block">
+        <h3 class="hs-title">{{ paths.title }}</h3>
+        <div class="hs-paths" @click="docs.click">
+          <!-- Each group is the front's own Markdown, rendered at build time with no raw HTML. -->
+          <div v-for="(html, i) in paths.groups" :key="i" class="hs-path" v-html="html" />
+        </div>
+      </section>
+
+      <HelpArticle v-if="others.length" :sections="others" :labels="labels" :follow="docs.click" :phone="phone" />
+
+      <details class="hs-block hs-all">
+        <summary class="hs-title">{{ labels.index }}</summary>
+        <div class="hs-index">
+          <div v-for="topic in index" :key="topic.id" class="hs-topic">
+            <button type="button" class="hs-topic-name" @click="go(topic.pages[0]?.id ?? topic.id)">{{ topic.title }}</button>
+            <ul>
+              <li v-for="page in topic.pages" :key="page.id">
+                <button v-if="topic.pages.length > 1" type="button" class="hs-page" @click="go(page.id)">{{ page.title }}</button>
+                <ul v-if="page.sections.length" class="hs-sections">
+                  <li v-for="s in page.sections" :key="s.id">
+                    <button type="button" class="hs-section" @click="go(page.id, s.id)">{{ s.title }}</button>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </template>
   </div>
 </template>
 
 <style scoped>
+/* The head: the front's name, its line, the search and What's new, on the panel's background. */
+.hs-head { margin: 0 0 22px; }
+/* Headings here are not a front's section headings: no capitals, no tracking. */
+.hs-name, .hs-path :deep(h3) { text-transform: none; letter-spacing: normal; }
+.hs-name { margin: 0 0 4px; font-size: 26px; font-weight: 800; line-height: 1.15; }
+.phone .hs-name { font-size: 22px; }
+.hs-tagline { margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: var(--cq-n600); }
+.hs-tagline :deep(p) { margin: 0 0 6px; }
+.hs-search { display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--cq-n300); background: none; color: var(--cq-n600); }
+.hs-search:focus-within { outline: 2px solid var(--cq-accent); outline-offset: -1px; }
+.hs-search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; outline: none; color: var(--cq-ink); font: inherit; font-size: 15px; }
+.hs-news { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 10px; padding: 0; border: 0; background: none;
+  color: var(--cq-accent-hover); font: inherit; font-weight: 700; cursor: pointer; }
+.phone .hs-news { min-height: 44px; }
+.hs-news:hover { text-decoration: underline; }
+.hs-news-date { color: var(--cq-n600); font-weight: 400; }
+.hs-news-date::before { content: '·'; margin-right: 6px; }
+
 .hs-missing { margin: 0 0 14px; padding: 9px 12px; border-left: 3px solid var(--cq-accent-hover); background: var(--cq-warn-tint); color: var(--cq-warn-ink); }
-.hs-search { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; padding: 0 10px; border: 1px solid var(--cq-n300); background: var(--cq-white); color: var(--cq-n500); }
-.hs-search:focus-within { border-color: var(--cq-accent); }
-.hs-search input { flex: 1; min-width: 0; height: 36px; padding: 0; border: 0; background: none; outline: none; }
-.phone .hs-search input { height: 44px; }
-.hs-block { margin-bottom: 20px; }
-.hs-title { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.hs-block { margin-bottom: 24px; }
+.hs-title { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .hs-empty { margin: 0; color: var(--cq-n500); }
 .hs-results { margin: 0; padding: 0; list-style: none; }
 .hs-result { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--cq-n100);
@@ -104,6 +177,43 @@ const openResult = (r: HelpSearchResult) => (r.page === 'changelog'
 .hs-where { font-weight: 700; }
 .hs-snippet { color: var(--cq-n600); font-size: 12px; }
 .hs-snippet :deep(mark) { background: var(--cq-warn-tint); color: inherit; }
+
+.hs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.phone .hs-cards { grid-template-columns: 1fr; }
+.hs-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border: 1px solid var(--cq-n100);
+  background: var(--cq-n50); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.hs-card:hover { border-color: var(--cq-accent); transform: translateY(-1px); }
+.hs-card:focus-visible { outline: 2px solid var(--cq-accent); }
+.hs-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 4px;
+  background: var(--cq-current); color: var(--cq-accent-hover); font-size: 20px; }
+.hs-card-title { font-size: 15px; font-weight: 800; }
+.hs-card-text { color: var(--cq-n600); font-size: 13px; line-height: 1.45; }
+.hs-card-foot { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 4px; color: var(--cq-n500); font-size: 12px; font-weight: 700; }
+.hs-card:hover .hs-card-foot { color: var(--cq-accent-hover); }
+/* On a phone a card is a row: the icon on the left, the words beside it. */
+.phone .hs-card { display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; padding: 12px 14px; text-align: left; }
+.phone .hs-card .hs-icon { grid-row: span 3; margin-bottom: 0; }
+.phone .hs-card .hs-card-foot { padding-top: 2px; }
+.phone .hs-card:not(:has(.hs-icon)) { grid-template-columns: 1fr; }
+
+/* Four paths: two by two rather than three and one. */
+.hs-paths { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.phone .hs-paths { grid-template-columns: 1fr; }
+.hs-path { padding: 16px 18px; border: 1px solid var(--cq-n100); }
+.hs-path :deep(h3) { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.hs-path :deep(p) { margin: 0 0 10px; color: var(--cq-n600); font-size: 13px; line-height: 1.45; }
+.hs-path :deep(ul) { margin: 0; padding: 0; list-style: none; }
+.hs-path :deep(li) { font-size: 13px; line-height: 26px; }
+.phone .hs-path :deep(li) { line-height: 40px; }
+.hs-path :deep(a) { color: var(--cq-accent-hover); font-weight: 700; text-decoration: none; }
+.hs-path :deep(a:hover) { text-decoration: underline; }
+
+.hs-button { min-height: 36px; padding: 0 16px; border: 0; background: var(--cq-accent); color: var(--cq-on-accent); font: inherit; font-weight: 700; cursor: pointer; }
+.phone .hs-button { min-height: 44px; }
+.hs-button:hover { background: var(--cq-accent-hover); }
+
+.hs-all > summary { cursor: pointer; }
+.hs-all[open] > summary { margin-bottom: 10px; }
 .hs-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 20px; }
 .hs-topic ul { margin: 2px 0 0; padding-left: 0; list-style: none; }
 .hs-topic .hs-sections { padding-left: 12px; }
