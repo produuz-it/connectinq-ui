@@ -146,6 +146,7 @@ export function buildModel(sources, { soon = false } = {}) {
       id,
       titles: {},
       sections: {},
+      summaries: {},
       screens: list(base.data.screens),
       aliases: list(base.data.aliases),
       moved: base.data.moved || undefined,
@@ -153,6 +154,8 @@ export function buildModel(sources, { soon = false } = {}) {
     }
     for (const [locale, parts] of Object.entries(page.locales)) {
       entry.titles[locale] = parts.title || id
+      // `summary:` in the frontmatter: one line about the page, for the topic's card on Start.
+      if (parts.data.summary) entry.summaries[locale] = parts.data.summary
       entry.sections[locale] = parts.sections.map((s) => ({ id: s.id, title: s.title }))
       const content = { id, locale, title: parts.title || id, from: page.from || undefined, intro: '', sections: [], files: [] }
       content.intro = render(parts.intro, page.dir, page.from, content.files)
