@@ -23,6 +23,9 @@ on floating panels.
 | `connectinq-ui/help/HelpPanel.vue` | The help in a drawer: the book opened on the screen's chapter, a *Tutorials* tab (`tutorials` slot) and a *Report* tab for an issue or a suggestion when the front passes `send`. |
 | `connectinq-ui/help/HelpButton.vue` | The `?` that opens it, with a dot while something new is unread. |
 | `connectinq-ui/help/SupportButton.vue` | The one button for notifications, help and tickets: its own glyph (two speech bubbles) and an orange dot while anything is unread. |
+| `connectinq-ui/help/vite`, `connectinq-ui/help/core`, `connectinq-ui/help/client` | The help written as Markdown in the front's `help/` folder: the Vite plugin that renders it at build time, the core with no look (`useHelpDocs`, `?docs=` in the address, the search) and the types of `virtual:cq-help`. How to write it: `HELP.md`. |
+| `connectinq-ui/help/HelpDocs.vue` | The help as tabs (Start, topics, Changelog), drawn inside SupportPanel when the front passes `docs`. |
+| `cq-help check`, `cq-help convert-book` | The check that runs in every front's build, and the one-off conversion of a JSON help book. |
 | `connectinq-ui/help/SupportPanel.vue` | Its panel: *Notifications*, *Help* and *Tickets* tabs, opened on Notifications. Tickets lists the person's tickets, with *New ticket* at the top opening the form. 760 px wide, the whole window below 1000 px. The front passes the rows, the book and `send`, and reacts to the events. |
 | `connectinq-ui/help/HelpBook.vue`, `TicketForm.vue`, `NotificationList.vue` | The three pieces of the panel, for a front that draws them elsewhere. |
 | `connectinq-ui/help/TicketThread.vue` | The conversation about one ticket with the team, opened from `TicketForm`'s list when the front passes `loadThread` and `postMessage`. It shows the ticket first (its `description` as plain text, its screenshots), then the conversation under its own heading. |

@@ -9,6 +9,7 @@
  */
 import { ref, type Ref } from 'vue'
 
+export { DEFAULT_DOCS_LABELS, docsLabels, type HelpDocsLabels } from './labels'
 export {
   formatBytes, putWithProgress, type ShotLabels, type TicketFileRow, type TicketUpload,
 } from './screenshots'
