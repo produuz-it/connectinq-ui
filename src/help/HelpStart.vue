@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
  * The Start tab, the front page of the help:
- * - a band with the front's name and its introduction (`start.md`'s title and intro), the search,
- *   and *What's new*, which opens the changelog;
+ * - the front's name and its introduction (`start.md`'s title and intro), the search, and
+ *   *What's new*, which opens the changelog, on the panel's own background;
  * - while searching, the results and nothing else;
  * - otherwise a card per topic (its icon, title, the `summary:` of its first page and its page
- *   count), the `{#paths}` section of `start.md` as one card per `###` group, a strip about the
- *   newest release, the rest of `start.md`, and the index of every page, folded.
+ *   count), the `{#paths}` section of `start.md` as one card per `###` group, the rest of
+ *   `start.md`, and the index of every page, folded.
  * When `?docs=` named a page that does not exist, it says so and starts the search with the last
- * word of that address. The band's background is `--cq-help-hero`, which a front may set.
+ * word of that address.
  */
 import { computed, ref, watch } from 'vue'
 import { LucideArrowRight, LucideNewspaper, LucideSearch } from '@lucide/vue'
@@ -70,7 +70,7 @@ const openChangelog = () => props.docs.go({ kind: 'changelog' })
 
 <template>
   <div class="hs" :class="{ phone }">
-    <header class="hs-hero">
+    <header class="hs-head">
       <h2 class="hs-name">{{ content?.title }}</h2>
       <!-- The intro is the front's own Markdown, rendered at build time with no raw HTML. -->
       <div v-if="content?.intro" class="hs-tagline" @click="docs.click" v-html="content.intro" />
@@ -78,11 +78,9 @@ const openChangelog = () => props.docs.go({ kind: 'changelog' })
         <LucideSearch :size="18" aria-hidden="true" />
         <input v-model="query" type="search" :placeholder="labels.search" :aria-label="labels.search" enterkeyhint="search">
       </label>
-      <div class="hs-actions">
-        <button type="button" class="hs-pill" @click="openChangelog">
-          <LucideNewspaper :size="16" aria-hidden="true" />{{ labels.whatsNew }}<span v-if="latest" class="hs-pill-date">{{ latest }}</span>
-        </button>
-      </div>
+      <button type="button" class="hs-news" @click="openChangelog">
+        <LucideNewspaper :size="16" aria-hidden="true" />{{ labels.whatsNew }}<span v-if="latest" class="hs-news-date">{{ latest }}</span>
+      </button>
     </header>
 
     <p v-if="missing" class="hs-missing">{{ labels.missing }}</p>
@@ -125,14 +123,6 @@ const openChangelog = () => props.docs.go({ kind: 'changelog' })
         </div>
       </section>
 
-      <section class="hs-strip">
-        <div>
-          <h3 class="hs-strip-title">{{ labels.whatsNew }}</h3>
-          <p v-if="latest" class="hs-strip-text">{{ labels.latestRelease.replace('{date}', latest) }}</p>
-        </div>
-        <button type="button" class="hs-button" @click="openChangelog">{{ labels.openChangelog }}</button>
-      </section>
-
       <HelpArticle v-if="others.length" :sections="others" :labels="labels" :follow="docs.click" :phone="phone" />
 
       <details class="hs-block hs-all">
@@ -158,34 +148,23 @@ const openChangelog = () => props.docs.go({ kind: 'changelog' })
 </template>
 
 <style scoped>
-/* The band: a soft mesh in the platform's colours, white text on it. A front may set its own. */
-.hs-hero {
-  --hero: var(--cq-help-hero,
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--cq-accent) 55%, transparent) 0%, transparent 46%),
-    radial-gradient(90% 120% at 70% 100%, var(--cq-purple) 0%, transparent 60%),
-    radial-gradient(110% 130% at 0% 100%, var(--cq-indigo) 0%, transparent 70%),
-    linear-gradient(135deg, var(--cq-navy), var(--cq-purple-dark)));
-  margin: 0 0 22px; padding: 26px 26px 22px; background: var(--hero); color: #ffffff;
-}
-.phone .hs-hero { margin: 0 -2px 18px; padding: 20px 16px 16px; }
+/* The head: the front's name, its line, the search and What's new, on the panel's background. */
+.hs-head { margin: 0 0 22px; }
 /* Headings here are not a front's section headings: no capitals, no tracking. */
-.hs-name, .hs-path :deep(h3), .hs-strip-title { text-transform: none; letter-spacing: normal; }
-.hs-name { margin: 0 0 6px; font-size: 26px; font-weight: 800; line-height: 1.15; }
+.hs-name, .hs-path :deep(h3) { text-transform: none; letter-spacing: normal; }
+.hs-name { margin: 0 0 4px; font-size: 26px; font-weight: 800; line-height: 1.15; }
 .phone .hs-name { font-size: 22px; }
-.hs-tagline { max-width: 560px; margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.88); }
+.hs-tagline { margin: 0 0 14px; font-size: 15px; line-height: 1.5; color: var(--cq-n600); }
 .hs-tagline :deep(p) { margin: 0 0 6px; }
-.hs-tagline :deep(a) { color: #ffffff; font-weight: 700; }
-.hs-search { display: flex; align-items: center; gap: 10px; max-width: 560px; padding: 0 12px; background: #ffffff; color: #565350;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22); }
-.hs-search:focus-within { outline: 2px solid var(--cq-accent); }
-.hs-search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; outline: none; color: #231f20; font: inherit; font-size: 15px; }
-.hs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.hs-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(255, 255, 255, 0.12); color: #ffffff; font: inherit; font-weight: 700; cursor: pointer; }
-.phone .hs-pill { min-height: 44px; }
-.hs-pill:hover { background: rgba(255, 255, 255, 0.22); }
-.hs-pill-date { font-weight: 500; opacity: 0.85; }
-.hs-pill-date::before { content: '·'; margin-right: 6px; }
+.hs-search { display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--cq-n300); background: none; color: var(--cq-n600); }
+.hs-search:focus-within { outline: 2px solid var(--cq-accent); outline-offset: -1px; }
+.hs-search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; outline: none; color: var(--cq-ink); font: inherit; font-size: 15px; }
+.hs-news { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 10px; padding: 0; border: 0; background: none;
+  color: var(--cq-accent-hover); font: inherit; font-weight: 700; cursor: pointer; }
+.phone .hs-news { min-height: 44px; }
+.hs-news:hover { text-decoration: underline; }
+.hs-news-date { color: var(--cq-n600); font-weight: 400; }
+.hs-news-date::before { content: '·'; margin-right: 6px; }
 
 .hs-missing { margin: 0 0 14px; padding: 9px 12px; border-left: 3px solid var(--cq-accent-hover); background: var(--cq-warn-tint); color: var(--cq-warn-ink); }
 .hs-block { margin-bottom: 24px; }
@@ -229,10 +208,6 @@ const openChangelog = () => props.docs.go({ kind: 'changelog' })
 .hs-path :deep(a) { color: var(--cq-accent-hover); font-weight: 700; text-decoration: none; }
 .hs-path :deep(a:hover) { text-decoration: underline; }
 
-.hs-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; padding: 18px 20px;
-  border: 1px solid var(--cq-n100); border-left: 3px solid var(--cq-accent); }
-.hs-strip-title { margin: 0 0 2px; font-size: 15px; font-weight: 800; }
-.hs-strip-text { margin: 0; color: var(--cq-n600); font-size: 13px; }
 .hs-button { min-height: 36px; padding: 0 16px; border: 0; background: var(--cq-accent); color: var(--cq-on-accent); font: inherit; font-weight: 700; cursor: pointer; }
 .phone .hs-button { min-height: 44px; }
 .hs-button:hover { background: var(--cq-accent-hover); }

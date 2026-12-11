@@ -30,10 +30,11 @@ help/
 A topic's id is its first page's id, and its title is that page's title.
 
 The panel shows **Start** first, one tab per topic, and **Changelog** last. Start is the front page
-of the help: a band with `start.md`'s title and first paragraph, the search and *What's new*; then
-a card per topic (its icon, the `summary:` of its first page, its page count); then the `{#paths}`
-section of `start.md`, one card per `###` group; then a strip about the newest release, the other
-sections of `start.md`, and the index.
+of the help: `start.md`'s title and first paragraph, the search and *What's new*; then a card per
+topic (its icon, the `summary:` of its first page, its page count); then the `{#paths}` section of
+`start.md`, one card per `###` group; then the other sections of `start.md`, and the index. A
+topic with more than one page shows its pages as a row of tabs above the title (a select on a
+phone).
 
 ```markdown
 # produuz.it Manager
@@ -177,9 +178,6 @@ glyph that takes `size`) or an icon font class such as `mdi-counter`. A topic wi
 ```ts
 useHelpDocs({ router, source: helpSource, locale, icons: { quantities: LucideTable, project: LucideFolderOpen } })
 ```
-
-A front may set `--cq-help-hero` to its own background for the band; the default is a soft mesh of
-the platform's colours.
 
 ```json
 "build": "cq-help check && vue-tsc --noEmit && vite build"

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * A topic's open page. With more than one page in the topic, the pages are a list on the left
- * (a select on a phone). The page shows its contents at the top, then its sections, each with
+ * A topic's open page. With more than one page in the topic, the pages are a row of tabs above
+ * the title, which scrolls when they do not fit (a select on a phone), so the text keeps the
+ * panel's whole width. The page shows its contents at the top, then its sections, each with
  * *Copy link*. The open section (`?docs=page/section`) is scrolled into view.
  */
 import { computed, nextTick, watch } from 'vue'
@@ -37,7 +38,7 @@ const pick = (event: Event) => props.docs.go({ kind: 'page', page: (event.target
 </script>
 
 <template>
-  <div class="hpg" :class="{ phone, split: pages.length > 1 && !phone }">
+  <div class="hpg" :class="{ phone }">
     <nav v-if="pages.length > 1 && !phone" class="hpg-pages" :aria-label="labels.pages">
       <button v-for="p in pages" :key="p.id" type="button" :class="{ on: p.id === page }" :aria-current="p.id === page ? 'page' : undefined"
               @click="docs.go({ kind: 'page', page: p.id })">
@@ -67,11 +68,11 @@ const pick = (event: Event) => props.docs.go({ kind: 'page', page: (event.target
 </template>
 
 <style scoped>
-.hpg.split { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
-.hpg-pages { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; align-self: start; }
-.hpg-pages button { padding: 6px 8px; border: 0; border-left: 3px solid transparent; background: none; color: var(--cq-n600); font: inherit; text-align: left; cursor: pointer; }
+.hpg-pages { display: flex; gap: 2px; margin: -4px 0 16px; overflow-x: auto; border-bottom: 1px solid var(--cq-n100); scrollbar-width: thin; }
+.hpg-pages button { flex: none; padding: 10px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--cq-n600);
+  font: inherit; white-space: nowrap; cursor: pointer; }
 .hpg-pages button:hover { color: var(--cq-ink); background: var(--cq-hover); }
-.hpg-pages button.on { color: var(--cq-ink); font-weight: 700; border-left-color: var(--cq-accent); }
+.hpg-pages button.on { color: var(--cq-accent-hover); font-weight: 700; border-bottom-color: var(--cq-accent); }
 .hpg-select { width: 100%; margin-bottom: 12px; }
 .hpg-loading { color: var(--cq-n500); }
 .hpg-note { margin: 0 0 10px; font-size: 12px; color: var(--cq-n500); }
