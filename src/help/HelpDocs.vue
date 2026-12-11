@@ -6,7 +6,7 @@
  * `docs` (useHelpDocs from connectinq-ui/help/core). Drawn inside SupportPanel and HelpPanel.
  */
 import { computed, watch } from 'vue'
-import { LucideHouse, LucideSparkles } from '@lucide/vue'
+import { LucideHouse, LucideNewspaper } from '@lucide/vue'
 import HelpChangelog from './HelpChangelog.vue'
 import HelpPage from './HelpPage.vue'
 import HelpStart from './HelpStart.vue'
@@ -59,7 +59,7 @@ const pickTopic = (event: Event) => {
         {{ labels.tutorials }}
       </button>
       <button v-if="hasChangelog" type="button" class="fixed" :class="{ on: view.kind === 'changelog' }" @click="docs.go({ kind: 'changelog' })">
-        <LucideSparkles :size="14" aria-hidden="true" />{{ labels.changelog }}
+        <LucideNewspaper :size="14" aria-hidden="true" />{{ labels.changelog }}
         <span v-if="news" class="hd-dot" aria-hidden="true" />
       </button>
     </nav>
@@ -73,7 +73,7 @@ const pickTopic = (event: Event) => {
         <option v-if="$slots.tutorials" :value="TUTORIALS">{{ labels.tutorials }}</option>
       </select>
       <button v-if="hasChangelog" type="button" :class="{ on: view.kind === 'changelog' }" :aria-label="labels.changelog" @click="docs.go({ kind: 'changelog' })">
-        <LucideSparkles :size="16" aria-hidden="true" /><span>{{ labels.changelog }}</span>
+        <LucideNewspaper :size="16" aria-hidden="true" /><span>{{ labels.changelog }}</span>
         <span v-if="news" class="hd-dot" aria-hidden="true" />
       </button>
     </nav>

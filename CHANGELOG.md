@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.3
+
+- **Changelog tab glyph**: a newspaper instead of sparkles, which people read as an AI assistant.
+
 ## 0.15.2
 
 - **Pages by reader**: `useHelpDocs({ visible })` hides the pages a reader may not see (by role,
