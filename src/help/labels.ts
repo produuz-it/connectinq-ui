@@ -51,7 +51,7 @@ export const DEFAULT_DOCS_LABELS: HelpDocsLabels = {
   linkCopied: 'Link copied',
   inEnglish: 'This page is in English.',
   missing: 'This help page does not exist (any more).',
-  comingNext: 'Coming next (test build)',
+  comingNext: 'Ready for the next release',
   moved: 'This page is now in the help of {app}.',
   openIn: 'Open in {app}',
   from: "From {app}'s help",

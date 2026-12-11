@@ -76,17 +76,18 @@ See [Update designs](docs:update-designs).
 
 - 🧮 **Quantities**: …
 
-## 2027-01-01 · 2027 new year release! {#2027-01-01}
+## 2026-12-15 {#2026-12-15}
 
 - 📖 **Help**: …
 - 🐛 **Fixed**: …
 ```
 
-- A release is `## yyyy-mm-dd {#yyyy-mm-dd}`, with an optional name after the date. The panel
-  writes the date in the reader's language.
-- `## SOON {#soon}` sits at the top until the release. Only a test build shows it.
-- A release dated after today is not shown, in any build, test included: it appears on its own date.
-  Write it when it is ready and it goes out with its date.
+- New entries go under `## SOON {#soon}`. Only a test build shows it, as *Ready for the next
+  release*.
+- A release is `## yyyy-mm-dd {#yyyy-mm-dd}`. Nobody writes it by hand: the release to production
+  renames `SOON` to that day's date. A second release on the same day is `{#yyyy-mm-dd.2}`. The
+  panel writes the date in the reader's language.
+- A release dated after today is not shown, in any build.
 - The changelog keeps the front's whole history: when a front moves its help here, its old
   releases come with it.
 - One bullet per topic, with an emoji. *Fixed* is always the last bullet.
