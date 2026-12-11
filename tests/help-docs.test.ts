@@ -84,7 +84,7 @@ beforeAll(() => {
   write('topics.json', JSON.stringify([{ id: 'quantities', pages: ['quantities', 'files'] }]))
   write('en/start.md', '# Help\n\nWelcome.\n')
   write('en/quantities.md', [
-    '---', 'screens: [quantities]  # the route', 'aliases: [guide/quantities]', '---', '',
+    '---', 'screens: [quantities]  # the route', 'aliases: [guide/quantities]', 'summary: How many of each design go in each batch.', '---', '',
     '# Quantities', '', 'The matrix.', '',
     '## How each file counts {#how-each-file-counts}', '',
     '> [!TIP]', '> Unique IDs.', '',
@@ -123,6 +123,8 @@ describe('the build', () => {
     const model = buildModel([readHelp(dir)], { soon: false })
     const page = model.pages['en/quantities']
     expect(page.title).toBe('Quantities')
+    expect(model.manifest.pages.quantities.summaries).toEqual({ en: 'How many of each design go in each batch.' })
+    expect(model.manifest.pages.files.summaries).toEqual({})
     expect(page.sections.map((s: { id: string }) => s.id)).toEqual(['how-each-file-counts'])
     const html: string = page.sections[0].html
     expect(html).toContain('<div class="help-callout help-callout--tip">')
@@ -192,7 +194,7 @@ describe('useHelpDocs', () => {
     topics: [{ id: 'quantities', pages: ['quantities', 'files'] }],
     pages: {
       start: { id: 'start', titles: { en: 'Help' }, sections: { en: [] }, screens: [], aliases: [] },
-      quantities: { id: 'quantities', titles: { en: 'Quantities' }, sections: { en: [{ id: 'saved', title: 'Saved' }] }, screens: ['matrix'], aliases: ['guide/quantities'] },
+      quantities: { id: 'quantities', titles: { en: 'Quantities' }, summaries: { en: 'The matrix.' }, sections: { en: [{ id: 'saved', title: 'Saved' }] }, screens: ['matrix'], aliases: ['guide/quantities'] },
       files: { id: 'files', titles: { en: 'Files' }, sections: { en: [] }, screens: [], aliases: [] },
       setups: { id: 'setups', titles: { en: 'Setups' }, sections: { en: [] }, screens: [], aliases: [], moved: 'manager' },
     },
@@ -263,6 +265,15 @@ describe('useHelpDocs', () => {
     manager.value = true
     expect(docs.topics.value[0]?.pages.map((p) => p.id)).toEqual(['quantities', 'files'])
     expect(docs.view.value).toEqual({ kind: 'page', topic: 'quantities', page: 'files' })
+  })
+
+  it('gives each topic its summary and the front\'s icon', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', name: 'home', component: {} }] })
+    await router.push('/')
+    const docs = useHelpDocs({ router, source, locale: ref('en'), icons: { quantities: 'mdi-counter' } })
+    expect(docs.topics.value[0]).toMatchObject({ id: 'quantities', title: 'Quantities', summary: 'The matrix.', icon: 'mdi-counter' })
+    const plain = useHelpDocs({ router, source, locale: ref('nl') })
+    expect(plain.topics.value[0]).toMatchObject({ summary: 'The matrix.', icon: undefined })
   })
 
   it('loads what it shows', async () => {

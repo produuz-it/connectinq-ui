@@ -7,7 +7,7 @@
  * The help itself comes from the front's build: `import * as source from 'virtual:cq-help'`
  * (the Vite plugin, connectinq-ui/help/vite), passed to `useHelpDocs` as `source`.
  */
-import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, shallowRef, watch, type Component, type ComputedRef, type Ref } from 'vue'
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 
 // ---- what the build serves -------------------------------------------------------------------
@@ -19,6 +19,8 @@ export interface HelpManifestPage {
   /** The title in each language that has the page. */
   titles: Record<string, string>
   sections: Record<string, HelpSectionHead[]>
+  /** One line about the page in each language that has one (`summary:` in its frontmatter). */
+  summaries?: Record<string, string>
   /** Route names: the help opens on this page from those screens. */
   screens: string[]
   /** Old addresses of the page: earlier ids, old site paths. */
@@ -196,7 +198,15 @@ export type HelpView =
   | { kind: 'tutorials' }
   | { kind: 'moved'; page: string; app: string }
 
-export interface HelpTopic { id: string; title: string; pages: { id: string; title: string }[] }
+export interface HelpTopic {
+  id: string
+  title: string
+  /** The topic's first page's `summary:`, for its card on Start. */
+  summary: string
+  /** The front's icon for the topic (`icons` of useHelpDocs): a component, or a name the front draws. */
+  icon?: Component | string
+  pages: { id: string; title: string }[]
+}
 
 export interface HelpDocs {
   manifest: HelpManifest
@@ -244,6 +254,8 @@ export interface HelpDocsOptions {
    * values, so it may depend on reactive state. Start and the changelog are always shown.
    */
   visible?: (page: string) => boolean
+  /** An icon per topic id for the topic cards on Start, usually the icon of that menu section. */
+  icons?: Record<string, Component | string>
 }
 
 export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
@@ -380,8 +392,15 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
     .map((t) => ({
       id: t.id,
       title: titleOf(t.pages[0]!),
+      summary: summaryOf(t.pages[0]!),
+      icon: options.icons?.[t.id],
       pages: t.pages.map((p) => ({ id: p, title: titleOf(p) })),
     })))
+
+  function summaryOf(page: string) {
+    const summaries = manifest.pages[page]?.summaries
+    return summaries?.[locale.value] ?? summaries?.en ?? ''
+  }
 
   function titleOf(page: string) {
     const titles = manifest.pages[page]?.titles

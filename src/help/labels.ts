@@ -16,6 +16,14 @@ export interface HelpDocsLabels {
   /** The headings of the Start tab's search results and index. */
   results: string
   index: string
+  /** Start: the heading of the topic cards, a card's page count, and the strip about the newest release. */
+  topics: string
+  pageCount: string
+  /** The page count of a topic with one page. */
+  onePage: string
+  whatsNew: string
+  latestRelease: string
+  openChangelog: string
   copyLink: string
   linkCopied: string
   /** Shown above an English page the reader's language does not have. */
@@ -47,6 +55,12 @@ export const DEFAULT_DOCS_LABELS: HelpDocsLabels = {
   noResults: 'Nothing found.',
   results: 'Results',
   index: 'Index',
+  topics: 'Topics',
+  pageCount: '{n} pages',
+  onePage: '1 page',
+  whatsNew: "What's new",
+  latestRelease: 'Latest release: {date}',
+  openChangelog: 'Open the changelog',
   copyLink: 'Copy link',
   linkCopied: 'Link copied',
   inEnglish: 'This page is in English.',
