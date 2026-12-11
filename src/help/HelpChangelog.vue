@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The Changelog tab: the front's releases, newest first, each titled with its date in the
- * reader's language and its name. A test build shows `SOON` at the top as *Coming next*.
+ * reader's language and its name. A test build shows `SOON` at the top as *Ready for the next release*.
  */
 import { computed, nextTick, watch } from 'vue'
 import HelpArticle from './HelpArticle.vue'

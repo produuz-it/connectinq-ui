@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.4
+
+- **Changelog**: the `SOON` section is headed *Ready for the next release*. `HELP.md` says the release to
+  production dates it, and drops the new year release example.
+
 ## 0.15.3
 
 - **Changelog tab glyph**: a newspaper instead of sparkles, which people read as an AI assistant.
