@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 // @ts-expect-error plain JavaScript, run by Node in a front's build
@@ -9,7 +9,7 @@ import { checkHelp, readHelp } from '../src/help/build.mjs'
 // @ts-expect-error plain JavaScript, run by Node in a front's build
 import { buildModel, manifestModule } from '../src/help/vite.mjs'
 import {
-  findAlias, formatDocs, lastWord, parseDocs, releaseDate, resolveLink, searchHelp, useHelpDocs,
+  HELP_RETRY_DELAYS, findAlias, formatDocs, lastWord, parseDocs, releaseDate, resolveLink, searchHelp, useHelpDocs,
   type HelpManifest, type HelpSource,
 } from '../src/help/core'
 
@@ -280,5 +280,58 @@ describe('useHelpDocs', () => {
     const { docs } = await setup('/?docs=files')
     await new Promise((r) => setTimeout(r, 0))
     expect(docs.content.value?.id).toBe('files')
+  })
+
+  it('tries a failed load again, then says it failed until asked to reload', async () => {
+    vi.useFakeTimers()
+    try {
+      let fails = HELP_RETRY_DELAYS.length + 1
+      const flaky: HelpSource = {
+        ...source,
+        loadPage: async (id, locale) => {
+          if (fails-- > 0) throw new Error('Failed to fetch dynamically imported module')
+          return { id, locale, title: id, fallback: false, intro: '', sections: [] }
+        },
+      }
+      const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', name: 'home', component: {} }] })
+      await router.push('/?docs=files')
+      const docs = useHelpDocs({ router, source: flaky, locale: ref('en') })
+      await vi.runAllTimersAsync()
+      expect(docs.failed.value).toBe(true)
+      expect(docs.content.value).toBeNull()
+      docs.reload()
+      await vi.runAllTimersAsync()
+      expect(docs.failed.value).toBe(false)
+      expect(docs.content.value?.id).toBe('files')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('loads after a retry, and drops a load the reader has left', async () => {
+    vi.useFakeTimers()
+    try {
+      let filesFails = 1
+      const flaky: HelpSource = {
+        ...source,
+        loadPage: async (id, locale) => {
+          if (id === 'files' && filesFails-- > 0) throw new Error('offline')
+          return { id, locale, title: id, fallback: false, intro: '', sections: [] }
+        },
+      }
+      const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', name: 'home', component: {} }] })
+      await router.push('/?docs=files')
+      const docs = useHelpDocs({ router, source: flaky, locale: ref('en') })
+      await vi.advanceTimersByTimeAsync(0)
+      await router.replace({ query: { docs: 'quantities' } })
+      await vi.runAllTimersAsync()
+      expect(docs.content.value?.id).toBe('quantities')
+      expect(docs.failed.value).toBe(false)
+      await router.replace({ query: { docs: 'files' } })
+      await vi.runAllTimersAsync()
+      expect(docs.content.value?.id).toBe('files')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

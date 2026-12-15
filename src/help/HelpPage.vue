@@ -49,7 +49,11 @@ const pick = (event: Event) => props.docs.go({ kind: 'page', page: (event.target
       <select v-if="pages.length > 1 && phone" class="hpg-select" :value="page" :aria-label="labels.pages" @change="pick">
         <option v-for="p in pages" :key="p.id" :value="p.id">{{ p.title }}</option>
       </select>
-      <p v-if="!ready" class="hpg-loading">{{ labels.loading }}</p>
+      <p v-if="!ready && docs.failed.value" class="hpg-loading">
+        {{ labels.loadFailed }}
+        <button type="button" class="btn" @click="docs.reload()">{{ labels.tryAgain }}</button>
+      </p>
+      <p v-else-if="!ready" class="hpg-loading">{{ labels.loading }}</p>
       <template v-else>
         <p v-if="ready.fallback" class="hpg-note">{{ labels.inEnglish }}</p>
         <h2 class="hpg-title">{{ ready.title }}</h2>
@@ -74,7 +78,7 @@ const pick = (event: Event) => props.docs.go({ kind: 'page', page: (event.target
 .hpg-pages button:hover { color: var(--cq-ink); background: var(--cq-hover); }
 .hpg-pages button.on { color: var(--cq-accent-hover); font-weight: 700; border-bottom-color: var(--cq-accent); }
 .hpg-select { width: 100%; margin-bottom: 12px; }
-.hpg-loading { color: var(--cq-n500); }
+.hpg-loading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--cq-n500); }
 .hpg-note { margin: 0 0 10px; font-size: 12px; color: var(--cq-n500); }
 .hpg-title { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
 .hpg-from { margin: 0 0 10px; font-size: 12px; color: var(--cq-n500); }

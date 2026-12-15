@@ -35,7 +35,11 @@ const linkOf = (release: string) => props.docs.linkTo({ kind: 'changelog', relea
 
 <template>
   <div class="hc">
-    <p v-if="!ready" class="hc-loading">{{ labels.loading }}</p>
+    <p v-if="!ready && docs.failed.value" class="hc-loading">
+      {{ labels.loadFailed }}
+      <button type="button" class="btn" @click="docs.reload()">{{ labels.tryAgain }}</button>
+    </p>
+    <p v-else-if="!ready" class="hc-loading">{{ labels.loading }}</p>
     <template v-else>
       <p v-if="ready.fallback" class="hc-note">{{ labels.inEnglish }}</p>
       <HelpArticle :intro="ready.intro" :sections="sections" :link-of="linkOf" :labels="labels" :follow="docs.click" :phone="phone" />
@@ -44,7 +48,7 @@ const linkOf = (release: string) => props.docs.linkTo({ kind: 'changelog', relea
 </template>
 
 <style scoped>
-.hc-loading { color: var(--cq-n500); }
+.hc-loading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--cq-n500); }
 .hc-note { margin: 0 0 10px; font-size: 12px; color: var(--cq-n500); }
 .hc :deep(.ha-head) { font-size: 13px; letter-spacing: 0.04em; }
 </style>
