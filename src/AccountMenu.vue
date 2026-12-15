@@ -7,6 +7,8 @@
  * `language`, `theme`, `size` and `sign-out`; where a choice is kept and what signing out does are
  * the front's. Compact is left out on a touch screen, where it would make buttons too small. On a phone (`phone`)
  * the panel is a full-width sheet above the button, which sits at the foot of the drawer.
+ * `versions` closes the panel with one chip per part of the application (the front's build, the
+ * backend's), as the front reads them.
  */
 import { computed } from 'vue'
 import { LucideCheck, LucideLogOut, LucideMoon, LucideSun, LucideSunMoon } from '@lucide/vue'
@@ -32,6 +34,11 @@ const props = defineProps<{
   size?: string
   /** A failure to show under the languages, in the front's words. */
   error?: string
+  /**
+   * The versions at the foot of the panel, one chip each: a label (`Web`, `API`) and the value, in
+   * mono. Without a value the chip shows a dash; `warn` draws it in vermilion (the backend did not answer).
+   */
+  versions?: { label: string; value?: string | null; tone?: 'warn' }[]
   /** Signing out has started: the button stops answering. */
   leaving?: boolean
   rail?: boolean
@@ -103,6 +110,11 @@ const initials = computed(() => {
       </button>
       <p v-if="labels.signOutHint" class="text">{{ labels.signOutHint }}</p>
     </div>
+    <div v-if="versions?.length" class="versions">
+      <span v-for="version in versions" :key="version.label" class="version" :class="version.tone">
+        {{ version.label }} <span class="value">{{ version.value || '—' }}</span>
+      </span>
+    </div>
     </template>
   </PopButton>
 </template>
@@ -143,5 +155,15 @@ const initials = computed(() => {
 .letter { font-weight: 800; line-height: 1; font-size: 14px; }
 .letter.compact { font-size: 11px; }
 .letter.large { font-size: 17px; }
+/* Small print: something to read out when reporting a problem, so it can be selected and copied. */
+.versions { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 14px 10px; border-top: 1px solid var(--cq-n100); user-select: text; }
+/* Inline, not flex, so a copied chip reads `API 2026.12.15_4faa985c` on one line. */
+.version {
+  display: inline-block; padding: 3px 6px; max-width: 100%;
+  border: 1px solid var(--cq-n200); color: var(--cq-n500); font-size: 10.5px; font-weight: 700; line-height: 14px;
+}
+.version .value { margin-left: 2px; font-family: var(--cq-mono); font-weight: 500; color: var(--cq-ink); overflow-wrap: anywhere; }
+.version.warn { border-color: var(--cq-accent-hover); color: var(--cq-accent-hover); }
+.version.warn .value { color: var(--cq-accent-hover); }
 @media (max-width: 599px) { .theme { min-height: 44px; } }
 </style>

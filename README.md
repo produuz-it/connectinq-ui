@@ -13,7 +13,7 @@ on floating panels.
 | `connectinq-ui/cq.css` | Both of the above. |
 | `connectinq-ui/AppLayout.vue` | The frame: the menu on the left, a top bar with the menu as a drawer on a phone, the tabs strip of the open section. |
 | `connectinq-ui/SideMenu.vue` | The menu: the mark and the name, sections and their screens (groups that open and close), a rail when folded, links and the account at the foot. |
-| `connectinq-ui/AccountMenu.vue` | The user area: avatar, name, badge; a panel with who is signed in, the front's blocks, the language and the sign-out. |
+| `connectinq-ui/AccountMenu.vue` | The user area: avatar, name, badge; a panel with who is signed in, the front's blocks, the language, the theme, the text size, the sign-out and the versions (`versions`). |
 | `connectinq-ui/frame` | The frame's types (`FrameSection`, `FrameEntry`, `FrameTab`, `FrameBrand`), `useFolded(key)` and `useFrame()`. |
 | `connectinq-ui/tour` | A guided tutorial: `createTourEngine` (which tour runs, its steps, going to a step's page, what is remembered), the memory and the geometry of a step. The front gives its tours, its pages and how to reach them. |
 | `connectinq-ui/tour/TourLayer.vue` | The tutorial on the screen: the page dimmed, the step's element (`data-tour`) lit, a card beside it, keyboard, a drawing when the element is missing (`art` slot). |

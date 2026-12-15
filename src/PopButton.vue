@@ -5,6 +5,9 @@
  * a phone it is a sheet under the top bar, at the full width. Fixed positioning and a backdrop
  * instead of the Popover API and anchor positioning, which are not Baseline Widely available yet.
  *
+ * Inside a modal <dialog> the panel goes into that dialog, not the body: a modal dialog sits in
+ * the top layer, so anything outside it is drawn under it and cannot be clicked.
+ *
  * Classes for the panel's content: `pop-head` (a tracked caption), `pop-row` (a row; `current`
  * marks the selected one), `pop-foot` (a note at the bottom), `pop-error`.
  */
@@ -29,6 +32,7 @@ const emit = defineEmits<{ open: [] }>()
 const open = ref(false)
 const button = ref<HTMLButtonElement | null>(null)
 const place = ref<Record<string, string>>({})
+const target = ref<HTMLElement | string>('body')
 const route = useRoute()
 
 const GAP = 6
@@ -69,6 +73,7 @@ function close() {
 
 async function toggle() {
   if (open.value) return close()
+  target.value = button.value?.closest<HTMLElement>('dialog[open]') ?? 'body'
   position()
   open.value = true
   emit('open')
@@ -77,7 +82,10 @@ async function toggle() {
 }
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === 'Escape') close()
+  if (event.key !== 'Escape') return
+  // Escape closes the panel only, not the dialog it was opened in.
+  event.preventDefault()
+  close()
 }
 
 watch(open, (isOpen) => {
@@ -113,7 +121,7 @@ defineExpose({ close })
   >
     <slot name="button" :open="open" />
   </button>
-  <Teleport to="body">
+  <Teleport :to="target">
     <template v-if="open">
       <div class="pop-backdrop" @click="close" />
       <div class="pop-panel" :class="{ 'pop-panel--sheet': phone }" :style="place" role="dialog" :aria-label="label">
@@ -124,7 +132,7 @@ defineExpose({ close })
 </template>
 
 <style>
-/* Not scoped: the panel is teleported to the body. */
+/* Not scoped: the panel is teleported to the body or to the open dialog. */
 .pop-button {
   border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
