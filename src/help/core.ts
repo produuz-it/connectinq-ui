@@ -216,6 +216,8 @@ export interface HelpDocs {
   /** The open page or changelog, loaded; null while it loads. */
   content: Ref<HelpContent | null>
   loading: Ref<boolean>
+  /** The open page or changelog could not be loaded, after the retries: `reload()` tries again. */
+  failed: Ref<boolean>
   topics: ComputedRef<HelpTopic[]>
   canBack: ComputedRef<boolean>
   /** Opens the help (a history push), on a target or on the page of the screen. */
@@ -225,6 +227,8 @@ export interface HelpDocs {
   back(): Promise<void>
   /** Closes the help: `docs` leaves the address. */
   close(): Promise<void>
+  /** Loads the open page or changelog again, after it failed. */
+  reload(): void
   /** The page of a screen, by route name; `start` for a screen no page names. */
   screenPage(routeName?: string): string
   /** The whole address of a target, to copy and send. */
@@ -319,20 +323,37 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
   }, { immediate: true })
 
   // ---- loading what the view shows ----
+  // A page is a chunk of its own, so loading it can fail (a dropped connection, a build replaced
+  // under an open tab). It is tried again after each delay, and then reported as failed instead of
+  // saying Loading… for good.
   const content = shallowRef<HelpContent | null>(null)
   const loading = ref(false)
+  const failed = ref(false)
+  const attempt = ref(0)
   let ticket = 0
-  watch([() => (view.value.kind === 'page' ? `page:${view.value.page}` : view.value.kind === 'changelog' ? 'changelog' : view.value.kind === 'start' ? 'page:start' : ''), locale, active], async ([key, lang, isActive]) => {
-    if (!isActive || !key) { content.value = null; return }
+  const contentKey = () => (view.value.kind === 'page' ? `page:${view.value.page}` : view.value.kind === 'changelog' ? 'changelog' : view.value.kind === 'start' ? 'page:start' : '')
+  watch([contentKey, locale, active, attempt], async ([key, lang, isActive]) => {
+    if (!isActive || !key) { content.value = null; failed.value = false; return }
     const mine = ++ticket
+    const current = () => mine === ticket
     loading.value = true
+    failed.value = false
     try {
-      const loaded = key === 'changelog' ? await source.loadChangelog(lang) : await source.loadPage(key.slice('page:'.length), lang)
-      if (mine === ticket) content.value = loaded
+      const loaded = await loadWithRetries(() => (key === 'changelog' ? source.loadChangelog(lang) : source.loadPage(key.slice('page:'.length), lang)), current)
+      if (current()) {
+        content.value = loaded
+        failed.value = loaded === null
+      }
+    } catch {
+      if (current()) failed.value = true
     } finally {
-      if (mine === ticket) loading.value = false
+      if (current()) loading.value = false
     }
   }, { immediate: true })
+
+  function reload() {
+    attempt.value++
+  }
 
   // ---- moving ----
   function query(value: string | null) {
@@ -418,9 +439,26 @@ export function useHelpDocs(options: HelpDocsOptions): HelpDocs {
   }
 
   return {
-    manifest, active, view, content, loading, topics,
+    manifest, active, view, content, loading, failed, topics,
     canBack: computed(() => history.value.length > 0),
-    open, go, back, close, screenPage, linkTo, click, search, titleOf,
+    open, go, back, close, reload, screenPage, linkTo, click, search, titleOf,
+  }
+}
+
+/** The waits before each new try of a load that failed, in milliseconds. */
+export const HELP_RETRY_DELAYS = [1000, 3000]
+
+/** Runs `load`, trying again after each delay while `current()` says it is still wanted. */
+async function loadWithRetries<T>(load: () => Promise<T>, current: () => boolean): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await load()
+    } catch (error) {
+      const delay = HELP_RETRY_DELAYS[i]
+      if (delay === undefined || !current()) throw error
+      await new Promise((resolve) => setTimeout(resolve, delay))
+      if (!current()) throw error
+    }
   }
 }
 

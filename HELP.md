@@ -164,6 +164,11 @@ import { useHelpDocs } from 'connectinq-ui/help/core'
 const docs = useHelpDocs({ router, source: helpSource, locale, appUrl })
 ```
 
+`useHelpDocs` watches the address, so it lives as long as the component that calls it. A front
+that keeps one instance for the whole app makes it in a scope of its own,
+`effectScope(true).run(() => useHelpDocs(...))`: made in a component's setup, it stops loading
+pages when that component unmounts.
+
 A front whose readers do not all use every screen passes `visible`: the pages it does not return
 leave the topics, the search and the screen pages, and their address opens Start. It is read
 inside computed values, so it may follow the signed-in role:
