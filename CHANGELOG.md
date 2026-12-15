@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.7
+
+- **Versions in the account panel**: `AccountMenu` takes `versions`, one chip each at the foot of
+  the panel (`Web 1a2b3c4d`, `API 2026.12.14_5e6f7a8b`): a label and the value in mono, a dash
+  until the value is known, vermilion with `tone: 'warn'`. The front reads the values; the text
+  can be selected and copied.
+- **PopButton**: inside an open modal dialog the panel opens in the dialog, in front of it, and
+  Escape closes the panel without closing the dialog.
+
 ## 0.15.6
 
 - **Help**: Start has no coloured band: the name, the line, the search and *What's new* sit on the
