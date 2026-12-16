@@ -38,6 +38,9 @@ export interface HelpDocsLabels {
   /** The line under the title of a page taken from another front's help. */
   from: string
   loading: string
+  /** A page that could not be loaded, and the button that tries again. */
+  loadFailed: string
+  tryAgain: string
   close: string
   back: string
   widen: string
@@ -70,6 +73,8 @@ export const DEFAULT_DOCS_LABELS: HelpDocsLabels = {
   openIn: 'Open in {app}',
   from: "From {app}'s help",
   loading: 'Loading…',
+  loadFailed: 'This page could not be loaded.',
+  tryAgain: 'Try again',
   close: 'Close',
   back: 'Back',
   widen: 'Widen',

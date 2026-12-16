@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.8
+
+- **Help**: a page or the changelog that fails to load (a dropped connection, a build replaced
+  under an open tab) is tried again twice, after 1 and 3 seconds, and then says *This page could
+  not be loaded.* with *Try again*, instead of *Loading…* for good. `useHelpDocs` gives `failed`
+  and `reload()`; new labels `loadFailed` and `tryAgain`.
+
 ## 0.15.7
 
 - **Versions in the account panel**: `AccountMenu` takes `versions`, one chip each at the foot of
