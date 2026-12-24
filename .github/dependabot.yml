@@ -1,0 +1,12 @@
+# Keeps the GitHub Actions in .github/workflows up to date: one pull request a month.
+# GitHub reads this file from main only; the pull requests go to test.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: test
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
