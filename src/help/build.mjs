@@ -342,11 +342,14 @@ export function checkHelp(dir, { known } = {}) {
     parts.sections.forEach((section, index) => {
       if (section.id === 'soon') {
         if (index !== 0) problems.push(`${name}: SOON must be the first release`)
+      } else if (!DATE.test(section.id)) {
+        problems.push(`${name}: release "${section.title}" needs a {#yyyy-mm-dd} id`)
         return
+      } else {
+        if (previous && section.id >= previous) problems.push(`${name}: release ${section.id} is out of order (newest first)`)
+        previous = section.id
       }
-      if (!DATE.test(section.id)) { problems.push(`${name}: release "${section.title}" needs a {#yyyy-mm-dd} id`); return }
-      if (previous && section.id >= previous) problems.push(`${name}: release ${section.id} is out of order (newest first)`)
-      previous = section.id
+      // SOON is checked too: the release bot only dates its heading, so what fails once dated must fail here.
       const blocks = topLevelBlocks(section.body)
       const fixed = blocks.findIndex((b) => /\*\*Fixed\*\*|^#{3,}\s*Fixed\b/i.test(b))
       if (fixed >= 0 && fixed !== blocks.length - 1) problems.push(`${name}: in ${section.id}, *Fixed* must be the last bullet`)

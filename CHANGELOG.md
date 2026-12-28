@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.9
+
+- **Help check**: `cq-help check` keeps *Fixed* the last bullet in **SOON** too, not only in a
+  dated release. The release bot only dates SOON's heading, so a changelog with two *Fixed*
+  bullets passed on `test` and failed the build on `main`; it now fails on `test`.
+
 ## 0.15.8
 
 - **Help**: a page or the changelog that fails to load (a dropped connection, a build replaced

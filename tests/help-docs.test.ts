@@ -119,6 +119,21 @@ describe('the build', () => {
     expect(problems.join('\n')).toMatch(/img\/none\.png does not exist/)
   })
 
+  it('keeps *Fixed* the last bullet, in SOON as in a dated release', () => {
+    const changelog = fs.readFileSync(path.join(dir, 'en/changelog.md'), 'utf8')
+    const twoFixed = '- 🐛 **Fixed** a\n- 🐛 **Fixed** b\n'
+    try {
+      write('en/changelog.md', `# Changelog\n\n## SOON {#soon}\n\n- 🎉 **New** x\n${twoFixed}`)
+      expect(checkHelp(dir)).toEqual(['en/changelog.md: in soon, *Fixed* must be the last bullet'])
+      write('en/changelog.md', `# Changelog\n\n## 2027-01-02 {#2027-01-02}\n\n- 🎉 **New** x\n${twoFixed}`)
+      expect(checkHelp(dir)).toEqual(['en/changelog.md: in 2027-01-02, *Fixed* must be the last bullet'])
+      write('en/changelog.md', '# Changelog\n\n## SOON {#soon}\n\n- 🎉 **New** x\n- 🐛 **Fixed** a. b\n')
+      expect(checkHelp(dir)).toEqual([])
+    } finally {
+      write('en/changelog.md', changelog)
+    }
+  })
+
   it('renders pages, callouts, tables, links and pictures', () => {
     const model = buildModel([readHelp(dir)], { soon: false })
     const page = model.pages['en/quantities']
